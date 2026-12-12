@@ -42,13 +42,13 @@ export function FloatingChat() {
     return promise;
   }, [Chat]);
 
+  const restoreFocus = () => {
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
-    if (!nextOpen) {
-      queueMicrotask(() => {
-        triggerRef.current?.focus();
-      });
-    }
+    if (!nextOpen && isDesktop) restoreFocus();
   };
 
   const handleOpen = () => {
@@ -103,7 +103,7 @@ export function FloatingChat() {
         </div>
       )}
 
-      {Chat && <Chat open={open} isDesktop={isDesktop} onOpenChange={handleOpenChange} />}
+      {Chat && <Chat open={open} isDesktop={isDesktop} onOpenChange={handleOpenChange} restoreFocus={restoreFocus} />}
     </div>
   );
 }
