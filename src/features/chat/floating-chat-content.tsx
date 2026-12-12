@@ -1,6 +1,5 @@
 import { fetchServerSentEvents, useChat } from "@tanstack/ai-react";
-import { Image } from "@unpic/react";
-import { CornerDownLeft, Search, X } from "lucide-react";
+import { ArrowUp, ArrowUpLeft, Maximize2, Minimize2, Search, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -8,26 +7,28 @@ import remarkGfm from "remark-gfm";
 import { ChatErrorNotice } from "~/features/chat/chat-error-notice";
 import { getDirectionFromText } from "~/lib/text-direction";
 import { Button } from "~/lib/ui/button";
-import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "~/lib/ui/drawer";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "~/lib/ui/drawer";
 import { Textarea } from "~/lib/ui/textarea";
-import { useIsDesktop } from "~/lib/use-is-desktop";
 
 type FloatingChatContentProps = {
   open: boolean;
+  isDesktop: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentProps) {
+const CHAT_PROMPTS = ["מתי המשחק הבא של ליברפול?", "איך ליברפול פתחה את העונה?", "ספר לי על ההיסטוריה של אנפילד"];
+
+export function FloatingChatContent({ open, isDesktop, onOpenChange }: FloatingChatContentProps) {
   const chat = useChat({
     connection: fetchServerSentEvents("/api/chat"),
   });
   const { messages, sendMessage, isLoading, error } = chat;
   const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [input, setInput] = useState("");
   const inputDir = getDirectionFromText(input);
-  const isDesktop = useIsDesktop("(min-width: 768px)");
-  const drawerDirection = isDesktop ? "right" : "bottom";
+  const [expanded, setExpanded] = useState(false);
 
   const activeTool = messages
     .flatMap((m) => m.parts || [])
@@ -43,27 +44,28 @@ export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentP
       .join("");
   }, []);
 
-  const lastUserMessage = [...messages].reverse().find((m) => m.role === "user");
-
-  const handleSendMessage = async () => {
-    if (!input.trim()) return;
-    if (isLoading) return;
-
-    const currentInput = input;
-    setInput("");
+  const handleSendMessage = async (suggestion?: string) => {
+    const question = suggestion ?? input;
+    if (!question.trim() || isLoading) return;
+    if (!suggestion) setInput("");
+    setExpanded(true);
+    if (suggestion) {
+      const target = isDesktop ? inputRef.current : closeRef.current;
+      target?.focus({ preventScroll: true });
+    }
 
     try {
-      await sendMessage(currentInput);
+      await sendMessage(question);
     } catch (error) {
       console.error("Failed to send message:", error);
-      setInput(currentInput);
+      setInput((draft) => draft || question);
     }
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      handleSendMessage();
+      void handleSendMessage();
     }
   };
 
@@ -71,136 +73,145 @@ export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentP
     if (contentRef.current) {
       contentRef.current.scrollTop = contentRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, open, isDesktop]);
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [open]);
+    if (open && isDesktop) inputRef.current?.focus({ preventScroll: true });
+  }, [open, isDesktop]);
 
-  useEffect(() => {
-    if (!open || isLoading || messages.length === 0) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
-    return () => window.clearTimeout(id);
-  }, [open, isLoading, messages.length]);
+  const Title = isDesktop ? "h2" : DrawerTitle;
+  const Description = isDesktop ? "p" : DrawerDescription;
+  const panel = (
+    <>
+      <DrawerHeader className="chat-panel-header">
+        <div>
+          <Title data-testid="chat-title" className="chat-panel-title">
+            Liver-Chat
+          </Title>
+          <Description data-testid="chat-description" className="chat-panel-description">
+            שאלות על ליברפול, בכל שפה
+          </Description>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={expanded ? "הקטן צ׳אט" : "הגדל צ׳אט"}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
+        </Button>
+        <Button ref={closeRef} variant="ghost" size="icon" aria-label="סגור" onClick={() => onOpenChange(false)}>
+          <X size={21} aria-hidden="true" />
+        </Button>
+      </DrawerHeader>
+      <div ref={contentRef} data-testid="chat-messages" className="chat-panel-messages" data-vaul-no-drag>
+        {messages.length === 0 && (
+          <div className="chat-panel-prompts">
+            {CHAT_PROMPTS.map((prompt) => (
+              <button type="button" key={prompt} disabled={isLoading} onClick={() => void handleSendMessage(prompt)}>
+                {prompt}
+                <ArrowUpLeft size={17} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
+        {messages.map((message) => {
+          const content = getMessageContent(message);
+          if (!content) return null;
+          if (message.role === "user") {
+            return (
+              <div key={message.id} dir="auto" className="chat-panel-question">
+                {content}
+              </div>
+            );
+          }
+          if (message.role !== "assistant") return null;
+          return (
+            <div key={message.id} dir="auto" className="chat-panel-answer">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}
+              >
+                {content}
+              </ReactMarkdown>
+            </div>
+          );
+        })}
+        {isLoading && (
+          <div className="chat-panel-status" role="status">
+            {activeToolName ? <Search size={16} aria-hidden="true" /> : <span aria-hidden="true" />}
+            {activeToolName ? "מחפש באינטרנט…" : "מכין תשובה…"}
+          </div>
+        )}
+      </div>
+
+      {error && <ChatErrorNotice message={error.message} onRetry={chat.reload} />}
+      <form
+        className="chat-panel-composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleSendMessage();
+        }}
+      >
+        <Textarea
+          data-testid="chat-input"
+          ref={inputRef}
+          aria-label="הודעה לצ׳אט"
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder="מה תרצה לשאול?"
+          dir={inputDir}
+          className="chat-panel-input"
+          rows={1}
+        />
+        <Button
+          data-testid="chat-send-button"
+          type="submit"
+          size="icon"
+          disabled={!input.trim() || isLoading}
+          aria-label="שלח הודעה"
+          className="chat-panel-send"
+        >
+          <ArrowUp size={21} aria-hidden="true" />
+        </Button>
+      </form>
+    </>
+  );
+
+  if (isDesktop) {
+    return open ? (
+      <dialog
+        open
+        aria-label="Liver-Chat"
+        dir="rtl"
+        id="floating-chat-panel"
+        className="chat-panel chat-panel-desktop"
+        data-expanded={expanded}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !event.nativeEvent.isComposing) onOpenChange(false);
+        }}
+      >
+        {panel}
+      </dialog>
+    ) : null;
+  }
 
   return (
-    <Drawer direction={drawerDirection as "right" | "bottom"} open={open} onOpenChange={onOpenChange}>
-      <DrawerContent id="floating-chat-panel">
-        <DrawerHeader dir="rtl" className="flex flex-col border-b border-slate-600">
-          <DrawerTitle className="relative flex items-center justify-center sm:justify-between text-accent">
-            <span data-testid="chat-title" className="mx-auto">
-              Liver-Chat
-            </span>
-            <DrawerClose asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="סגור"
-                className="text-accent hover:bg-accent/10 absolute right-0 sm:static"
-              >
-                <X className="h-5 w-5" />
-              </Button>
-            </DrawerClose>
-          </DrawerTitle>
-
-          <DrawerDescription data-testid="chat-description" dir="rtl" className="self-start">
-            ניתן לשאול כל שאלה לגבי הקבוצה, בכל שפה
-          </DrawerDescription>
-        </DrawerHeader>
-        <div ref={contentRef} data-testid="chat-messages" className="grow px-4 overflow-y-auto text-paragraph">
-          {activeToolName && (
-            <div className="flex items-center gap-2 text-accent/70 py-2 text-sm" dir="rtl">
-              <Search className="h-4 w-4 animate-pulse" />
-              <span>מחפש באינטרנט...</span>
-            </div>
-          )}
-
-          {messages.map((message) => {
-            const content = getMessageContent(message);
-            if (message.role === "assistant" && content) {
-              const dir = getDirectionFromText(content);
-              return (
-                <div key={message.id} dir={dir} className="py-2 text-sm whitespace-pre-wrap">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      a: (props) => <a {...props} className="underline text-accent" target="_blank" rel="noreferrer" />,
-                      code: (props) => <code {...props} className="bg-black/30 rounded px-1" />,
-                      pre: (props) => <pre {...props} className="bg-black/30 rounded p-2 overflow-x-auto" />,
-                    }}
-                  >
-                    {content}
-                  </ReactMarkdown>
-                </div>
-              );
-            }
-            if (message.role === "user") {
-              const content = getMessageContent(message);
-              const dir = getDirectionFromText(content);
-              return (
-                <div
-                  className="flex items-center gap-2 text-accent py-4 sticky top-0 bg-popover"
-                  key={message.id}
-                  dir={dir}
-                >
-                  {content}
-                  {message.id === lastUserMessage?.id && isLoading && (
-                    <div className="h-8 w-8">
-                      <Image
-                        className="grayscale"
-                        src="/liverpool-animation.gif"
-                        alt="liverbird"
-                        width={30}
-                        height={30}
-                        priority
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            }
-            return null;
-          })}
-        </div>
-
-        {error && <ChatErrorNotice message={error.message} onRetry={chat.reload} />}
-        <div className="p-2 flex flex-row border-t items-center">
-          <Button
-            data-testid="chat-send-button"
-            type="button"
-            size="icon"
-            onClick={handleSendMessage}
-            disabled={isLoading}
-            aria-label="Send message"
-            className="bg-transparent"
-          >
-            <CornerDownLeft className="h-4 w-4" color="yellow" />
-          </Button>
-          <Textarea
-            data-testid="chat-input"
-            ref={inputRef}
-            aria-label="Chat message"
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder="הקלד שאלה..."
-            dir={inputDir}
-            className={`pr-10 border-0 text-accent bg-transparent ${inputDir === "ltr" ? "text-left" : "text-right"}`}
-            disabled={isLoading}
-          />
-        </div>
+    <Drawer direction="bottom" open={open} onOpenChange={onOpenChange}>
+      <DrawerContent
+        id="floating-chat-panel"
+        dir="rtl"
+        className="chat-panel"
+        data-expanded={expanded}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          closeRef.current?.focus({ preventScroll: true });
+        }}
+      >
+        {panel}
       </DrawerContent>
     </Drawer>
   );

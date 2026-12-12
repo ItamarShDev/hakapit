@@ -1,7 +1,11 @@
-import { Cross1Icon } from "@radix-ui/react-icons";
-import { createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { AudioLines, X } from "lucide-react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 
+import { PlayerControls } from "./controls";
+import { isPodcastName, PODCASTS } from "~/features/podcast/podcasts";
 import { Button } from "~/lib/ui/button";
 import { Toaster } from "~/lib/ui/sonner";
 
@@ -15,56 +19,68 @@ type PlayerContextType = {
 };
 
 const PlayerContext = createContext<PlayerContextType | null>(null);
-const Player = forwardRef(function Player(
-  {
-    episode,
-    closePlayer,
-    containerRef,
-  }: {
-    episode: Episode | undefined;
-    closePlayer: () => void;
-    containerRef: React.Ref<HTMLDivElement>;
-  },
-  ref: React.ForwardedRef<HTMLAudioElement>,
-) {
+function Player({
+  audio,
+  containerRef,
+  onPlayStateChange,
+}: {
+  audio: React.RefObject<HTMLAudioElement | null>;
+  containerRef: React.Ref<HTMLDivElement>;
+  onPlayStateChange: (playing: boolean) => void;
+}) {
+  const { currentlyPlaying: episode, setCurrentlyPlaying, isPlaying } = useContext(PlayerContext)!;
   const showError = useCallback(() => {
-    closePlayer();
+    setCurrentlyPlaying();
     toast.error("הניגון נכשל", { description: "סביר להניח שנחסמת על ידי השירות" });
-  }, [closePlayer]);
+  }, [setCurrentlyPlaying]);
+  const name = episode?.podcast?.name;
+  const podcast = name && isPodcastName(name) ? name : "hakapit";
+
   return (
-    <div
-      ref={containerRef}
-      className={`bottom-0 left-0 flex flex-col w-full p-2 bg-primary ${episode ? "fixed z-50" : "hidden"}`}
-    >
-      <div className="flex flex-row items-start py-2">
-        {episode?.imageUrl && (
-          <img
-            src={episode?.imageUrl}
-            alt="episode"
-            className="object-cover object-top w-16 h-16"
-            width={64}
-            height={64}
-          />
-        )}
-        <div className="flex flex-col flex-1 px-4 leading-7">
-          <p className="text-lg text-white">{episode?.title}</p>
+    <div ref={containerRef} className="episode-player" data-podcast={podcast} hidden={!episode}>
+      <section className="episode-player-inner" aria-label="נגן הפודקאסט">
+        <div className="episode-player-identity">
+          {episode && <img src={episode.imageUrl || PODCASTS[podcast].imageUrl} alt="" width={48} height={48} />}
+          <div className="episode-player-copy">
+            <p>
+              <AudioLines size={15} aria-hidden="true" />
+              {PODCASTS[podcast].title}
+            </p>
+            {episode && episode.episodeNumber > 0 ? (
+              <Link
+                to="/$podcast/episodes/$id"
+                params={{ podcast, id: String(episode.episodeNumber) }}
+                className="episode-player-title"
+              >
+                {episode.title}
+              </Link>
+            ) : (
+              <span className="episode-player-title">{episode?.title}</span>
+            )}
+          </div>
         </div>
+        <PlayerControls
+          audio={audio}
+          src={episode?.audioUrl}
+          playing={isPlaying}
+          onToggle={() => setCurrentlyPlaying(episode)}
+          onPlayingChange={onPlayStateChange}
+          onError={showError}
+        />
         <Button
           type="button"
-          variant="link"
-          className="text-white"
-          aria-label="Close player"
-          onClick={() => closePlayer()}
+          variant="ghost"
+          size="icon"
+          className="episode-player-close"
+          aria-label="סגור נגן"
+          onClick={() => setCurrentlyPlaying()}
         >
-          <Cross1Icon />
+          <X size={20} aria-hidden="true" />
         </Button>
-      </div>
-      <audio ref={ref} className="audio" controls src={episode?.audioUrl} onError={() => showError()}>
-        <track kind="captions" />
-      </audio>
+      </section>
     </div>
   );
-});
+}
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [currentlyPlaying, setCurrentlyPlaying] = useState<Episode | undefined>(undefined);
@@ -72,37 +88,40 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [playerHeight, setPlayerHeight] = useState(0);
   const ref = useRef<HTMLAudioElement | null>(null);
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const closePlayer = useCallback(() => {
+    ref.current?.pause();
+    setIsPlaying(false);
+    setCurrentlyPlaying(undefined);
+  }, []);
+
   const setCurrentEpisode = useCallback(
     (episode?: Episode) => {
-      if (episode?.audioUrl === currentlyPlaying?.audioUrl) {
-        if (isPlaying) {
-          ref.current?.pause();
-        } else {
-          ref.current?.play();
-        }
+      if (!episode?.audioUrl) {
+        closePlayer();
         return;
       }
-
-      ref.current?.pause();
-
-      setCurrentlyPlaying(episode);
-      if (!ref.current) return;
-      ref.current?.load();
-      ref.current.onloadeddata = () => {
-        ref.current?.play();
-      };
+      const audio = ref.current;
+      if (!audio) return;
+      if (episode.audioUrl === currentlyPlaying?.audioUrl && !audio.paused) {
+        audio.pause();
+        return;
+      }
+      if (episode.audioUrl !== currentlyPlaying?.audioUrl) {
+        audio.pause();
+        // Commit the media source before play() so it can use this click's activation.
+        flushSync(() => {
+          setIsPlaying(false);
+          setCurrentlyPlaying(episode);
+        });
+      }
+      void audio.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
+          toast.error("יש ללחוץ על הפעלה בנגן כדי להתחיל להאזין");
+        }
+      });
     },
-    [currentlyPlaying, isPlaying],
+    [closePlayer, currentlyPlaying?.audioUrl],
   );
-  useEffect(() => {
-    if (!ref.current) return;
-    ref.current.onplaying = () => {
-      setIsPlaying(true);
-    };
-    ref.current.onpause = () => {
-      setIsPlaying(false);
-    };
-  }, []);
   useEffect(() => {
     const element = playerContainerRef.current;
     if (!element || typeof ResizeObserver === "undefined") return;
@@ -113,16 +132,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, [currentlyPlaying]);
-  const closePlayer = useCallback(() => {
-    ref.current?.pause();
-    setCurrentlyPlaying(undefined);
-  }, []);
   return (
     <PlayerContext.Provider
       value={{ currentlyPlaying, setCurrentlyPlaying: setCurrentEpisode, isPlaying, playerHeight }}
     >
       <div style={{ marginBottom: playerHeight > 0 ? `${playerHeight}px` : undefined }}>{children}</div>
-      <Player episode={currentlyPlaying} ref={ref} closePlayer={closePlayer} containerRef={playerContainerRef} />
+      <Player audio={ref} containerRef={playerContainerRef} onPlayStateChange={setIsPlaying} />
       <Toaster richColors closeButton dir="rtl" />
     </PlayerContext.Provider>
   );

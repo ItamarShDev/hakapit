@@ -25,6 +25,7 @@ export const Route = createFileRoute("/$podcast/latest/")({
 
 function LatestEpisode() {
   const { episode } = Route.useLoaderData();
+  const { podcast } = Route.useRouteContext();
 
-  return <Episode data={episode} />;
+  return <Episode data={episode} podcast={podcast} />;
 }

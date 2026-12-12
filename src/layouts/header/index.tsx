@@ -1,54 +1,47 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Links } from "~/components/links";
+import { PODCASTS } from "~/features/podcast/podcasts";
 import { MenuToggle, MOBILE_NAVIGATION_ID } from "~/layouts/header/menu";
-import { karantina } from "~/lib/fonts";
 import { cn } from "~/lib/utils";
 
-type Props = {
-  data: { imageUrl: string; title: string };
-  podcast: string | undefined;
-} & React.HTMLAttributes<HTMLElement>;
+import type { PodcastName } from "~/features/podcast/podcasts";
 
-export default function Header({ data }: Props) {
-  const { imageUrl } = data;
+export default function Header({ podcast }: { podcast?: PodcastName }) {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const identity = podcast ? PODCASTS[podcast] : undefined;
 
   return (
-    <header className="header overflow-hidden">
-      <div className="lg:items-center flex flex-wrap items-start gap-4 p-4">
-        <div className="header-image">
-          {imageUrl && (
-            <img
-              src={imageUrl}
-              alt="podcast logo"
-              className="object-contain"
-              width={48}
-              height={48}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
+    <header className="site-header">
+      <div className="site-header-inner">
+        <Link
+          {...(podcast ? { to: "/$podcast", params: { podcast } } : { to: "/" })}
+          className="site-brand"
+          onClick={() => setOpen(false)}
+        >
+          {identity ? (
+            <img className="site-brand-cover" src={identity.imageUrl} width={40} height={40} alt="" />
+          ) : (
+            <img className="site-crest" src="/liverpool-logo.webp" width={34} height={46} alt="" />
           )}
+          <span className="site-brand-name">{identity?.title ?? "הכפית"}</span>
+        </Link>
+        <Links className="site-nav-desktop" />
+        <div className="site-header-signoff" dir="ltr" lang="en">
+          <span>YOU’LL NEVER WALK ALONE</span>
+          <abbr title="You’ll Never Walk Alone">YNWA</abbr>
         </div>
-        <div className={cn("flex-1 header-title flex gap-3 items-baseline", karantina.className)}>
-          <Link to="/">
-            <h1>{data.title}</h1>
-          </Link>
-        </div>
-        <div className="lg:gap-4 lg:hidden flex flex-col flex-wrap items-end gap-2 pt-2">
-          <MenuToggle expanded={open} onClick={() => setOpen(!open)} />
-        </div>
-        <Links className="lg:flex flex-row hidden" />
+        <MenuToggle ref={menuButton} expanded={open} onClick={() => setOpen(!open)} />
       </div>
-      <div
-        id={MOBILE_NAVIGATION_ID}
-        inert={!open}
-        aria-hidden={!open}
-        className={cn("grid-transition header-links grid items-start lg:hidden", open ? "show-menu mb-4" : "hide-menu")}
-      >
-        <Links className="flex flex-col items-center text-2xl" onSelect={() => setOpen(false)} />
+      <div id={MOBILE_NAVIGATION_ID} inert={!open} className={cn("site-nav-mobile", open && "site-nav-mobile-open")}>
+        <Links
+          onSelect={() => {
+            menuButton.current?.focus({ preventScroll: true });
+            setOpen(false);
+          }}
+        />
       </div>
     </header>
   );

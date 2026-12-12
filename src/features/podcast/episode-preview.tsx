@@ -21,7 +21,7 @@ export function LatestEpisodePlaybackControl({ episode }: { episode: EpisodeWith
     <Button
       type="button"
       aria-label={`${playbackAction} פרק: ${episode.title}`}
-      className="size-10 md:size-14 lg:size-20 md:rounded-full relative p-3 overflow-hidden"
+      className="latest-playback relative overflow-hidden"
       onClick={() => playerProps.setCurrentlyPlaying(episode)}
     >
       {episode.imageUrl && (
@@ -32,7 +32,7 @@ export function LatestEpisodePlaybackControl({ episode }: { episode: EpisodeWith
             loading="eager"
             fetchPriority="high"
             sizes={LATEST_IMAGE_SIZES}
-            className="min-h-full w-auto brightness-40 filter object-cover object-top"
+            className="size-full brightness-55 object-cover"
             layout="fullWidth"
           />
         </div>
@@ -48,20 +48,19 @@ export function LastEpisodeCardPreview({ episode }: { episode: EpisodeWithPodcas
   const episodeNumber = episode?.episodeNumber;
 
   return (
-    <div className="flex items-center justify-center w-full gap-4 py-4">
+    <div className="latest-preview">
       <LatestEpisodePlaybackControl episode={episode} />
-      <div className="text-accent flex flex-col items-start">
+      <div className="min-w-0">
         <Link
           preload="intent"
-          className="text-base md:text-lg lg:text-xl"
-          to="/$podcast/episodes/$id"
-          params={{ podcast, id: String(episodeNumber) }}
+          className="latest-preview-title"
+          {...(episodeNumber > 0
+            ? { to: "/$podcast/episodes/$id", params: { podcast, id: String(episodeNumber) } }
+            : { to: "/$podcast/latest", params: { podcast } })}
         >
           {episode?.title}
         </Link>
-        <div className="text-muted flex items-start gap-3 text-sm">
-          <div className="">{isoDate}</div>
-        </div>
+        {isoDate && <p className="latest-preview-date">{isoDate}</p>}
       </div>
     </div>
   );

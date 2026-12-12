@@ -1,15 +1,11 @@
+import { MessageCircle } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { usePlayer } from "~/layouts/player/provider";
 import { Button } from "~/lib/ui/button";
 import { useIsDesktop } from "~/lib/use-is-desktop";
 
-type ChatProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
-
-type ChatComponent = React.ComponentType<ChatProps>;
+type ChatComponent = typeof import("./floating-chat-content").FloatingChatContent;
 
 export function FloatingChat() {
   const [Chat, setChat] = useState<ChatComponent | null>(null);
@@ -18,8 +14,8 @@ export function FloatingChat() {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const loadPromiseRef = useRef<Promise<ChatComponent> | null>(null);
-  const isDesktop = useIsDesktop("(min-width: 768px)");
   const player = usePlayer();
+  const isDesktop = useIsDesktop();
 
   const loadChat = useCallback(() => {
     if (Chat) return Promise.resolve(Chat);
@@ -74,8 +70,8 @@ export function FloatingChat() {
   return (
     <div
       data-testid="floating-chat"
-      className={"fixed bottom-0 left-4 pb-4 xs:left-0 xs:right-0 xs:px-4 z-50"}
-      style={player?.playerHeight ? { bottom: `${player.playerHeight}px` } : undefined}
+      className="matchday-chat-dock"
+      style={{ "--chat-offset": `${player?.playerHeight ?? 0}px` } as React.CSSProperties}
     >
       <Button
         ref={triggerRef}
@@ -83,28 +79,23 @@ export function FloatingChat() {
         size="lg"
         aria-expanded={open}
         aria-controls="floating-chat-panel"
+        aria-haspopup="dialog"
         onPointerEnter={() => void loadChat().catch(() => undefined)}
         onFocus={() => void loadChat().catch(() => undefined)}
         onClick={handleOpen}
-        className={`text-accent hover:bg-accent hover:text-primary ${isDesktop ? "rounded-full" : "w-full rounded-lg"}`}
+        className="matchday-chat-trigger"
       >
+        <MessageCircle aria-hidden="true" size={18} />
         שאל אותי על ליברפול
       </Button>
 
       {open && !Chat && isLoading && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mt-2 rounded-lg bg-popover p-4 text-center text-accent shadow-lg"
-        >
+        <div role="status" aria-live="polite" className="matchday-chat-feedback">
           טוען את הצ׳אט…
         </div>
       )}
       {open && !Chat && !isLoading && loadError && (
-        <div
-          role="alert"
-          className="mt-2 flex flex-col items-center gap-2 rounded-lg bg-popover p-4 text-center text-accent shadow-lg"
-        >
+        <div role="alert" className="matchday-chat-feedback">
           <span>טעינת הצ׳אט נכשלה.</span>
           <Button type="button" size="sm" onClick={handleRetry}>
             נסה שוב
@@ -112,7 +103,7 @@ export function FloatingChat() {
         </div>
       )}
 
-      {Chat && <Chat open={open} onOpenChange={handleOpenChange} />}
+      {Chat && <Chat open={open} isDesktop={isDesktop} onOpenChange={handleOpenChange} />}
     </div>
   );
 }

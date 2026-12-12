@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { isSameEpisode } from "./episode-identity";
 import { LatestEpisodePlaybackControl } from "./episode-preview";
 import { FeedPage, MasonryFeed, PaginatedFeedBridgeController } from "./feed";
-import { DETAIL_IMAGE_SIZES } from "./image-layout";
+import { DETAIL_IMAGE_SIZES, FEED_IMAGE_SIZES, FEED_LAZY_IMAGE_SIZES } from "./image-layout";
 import { resolveLatestEpisode } from "./latest-episode";
 import { PlayerProvider } from "~/layouts/player/provider";
 
@@ -343,7 +343,7 @@ test("disables load more while the next limit is loading", async () => {
   }
 });
 
-test("renders responsive image preloads and an accessible latest playback action", () => {
+test("renders responsive cover preloads and an accessible latest playback action", () => {
   const feed = {
     ...snapshot,
     episodes: [
@@ -367,15 +367,13 @@ test("renders responsive image preloads and an accessible latest playback action
     "lazy",
     "lazy",
   ]);
-  expect(feedMarkup).toContain("(min-width: 996px) min(576px, calc((100vw - 96px) / 3))");
-  expect(feedMarkup).toContain("(min-width: 1024px) min(576px, calc((100vw - 96px) / 2))");
-  expect(feedMarkup).toContain('loading="eager"');
-  expect(feedMarkup).toContain('loading="lazy"');
-  expect(feedMarkup).toContain('sizes="(min-width: 2024px) min(576px, calc((100vw - 224px) / 6))');
-  expect(feedMarkup).toContain('sizes="auto, (min-width: 2024px)');
-  expect(feedMarkup).toContain("(min-width: 1692px)");
+  expect([...feedMarkup.matchAll(/\bsizes="([^"]+)"/g)].map((match) => match[1])).toEqual([
+    FEED_IMAGE_SIZES,
+    FEED_LAZY_IMAGE_SIZES,
+    FEED_LAZY_IMAGE_SIZES,
+  ]);
   expect(latestMarkup).toContain('aria-label="הפעל פרק: Episode one"');
-  expect(latestMarkup).toContain('sizes="(min-width: 1024px) 80px, (min-width: 768px) 56px, 40px"');
+  expect(latestMarkup).toContain('sizes="84px"');
   expect(latestMarkup).toContain('aria-hidden="true"');
 });
 

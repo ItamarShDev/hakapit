@@ -14,9 +14,18 @@ export default function MenuIcon({ height = 30, width = 30 }) {
   );
 }
 
-export function MenuToggle({ expanded, onClick }: { expanded: boolean; onClick: () => void }) {
+export function MenuToggle({
+  expanded,
+  onClick,
+  ref,
+}: {
+  expanded: boolean;
+  onClick: () => void;
+  ref?: React.Ref<HTMLButtonElement>;
+}) {
   return (
     <Button
+      ref={ref}
       type="button"
       onClick={onClick}
       variant="link"

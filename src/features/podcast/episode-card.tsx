@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
+import { ArrowUpLeft } from "lucide-react";
 
 import { isSameEpisode } from "~/features/podcast/episode-identity";
 import { FEED_IMAGE_SIZES } from "~/features/podcast/image-layout";
 import { PlayButton } from "~/features/podcast/play-button";
+import { isPodcastName, PODCASTS } from "~/features/podcast/podcasts";
 import { usePlayer } from "~/layouts/player/provider";
-import { heebo } from "~/lib/fonts";
 import { toDateString } from "~/lib/format-date";
 import { sanitizeContent } from "~/lib/html";
 import { Button } from "~/lib/ui/button";
@@ -30,76 +31,71 @@ export function EpisodeCard({
 } & React.HTMLAttributes<HTMLDivElement>) {
   const isoDate = toDateString(episode?.publishedAt ? new Date(episode.publishedAt) : null);
   const playerProps = usePlayer();
-  const podcast = episode?.podcast?.name || "hakapit";
-  const episodeNumber = episode?.episodeNumber;
-  const viewTransitionKey = episode?.guid ? String(episode.guid) : episodeNumber != null ? String(episodeNumber) : "";
-  const isCurrentEpisode = isSameEpisode(playerProps?.currentlyPlaying, episode);
-  const playbackLabel = isCurrentEpisode ? "הפרק מתנגן" : "הפעל פרק";
+  if (!episode) return null;
+  const name = episode.podcast?.name;
+  const podcast = name && isPodcastName(name) ? name : "hakapit";
+  const isPlaying = playerProps?.isPlaying && isSameEpisode(playerProps.currentlyPlaying, episode);
+  const episodeLink =
+    episode.episodeNumber > 0
+      ? ({ to: "/$podcast/episodes/$id", params: { podcast, id: String(episode.episodeNumber) } } as const)
+      : null;
 
   return (
-    <Card
-      className={cn(
-        "episode-card relative max-w-xl max-h-[450px] rounded-3xl overflow-hidden flex flex-col",
-        className,
-        heebo.className,
-      )}
-      data-image-key={imageKey}
-    >
-      {episode?.imageUrl && (
-        <div className="absolute inset-0 overflow-hidden rounded-3xl z-0">
-          <Image
-            src={episode?.imageUrl}
-            alt=""
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : undefined}
-            sizes={imageSizes}
-            className="min-h-full w-auto brightness-40 filter blur-xs object-cover object-top"
-            layout="fullWidth"
-          />
+    <Card className={cn("episode-card", className)} data-image-key={imageKey}>
+      <CardHeader className="episode-card-header">
+        <Image
+          src={episode.imageUrl || PODCASTS[podcast].imageUrl}
+          alt=""
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          sizes={imageSizes}
+          className="episode-card-cover"
+          layout="fullWidth"
+          unstyled
+        />
+        <div className="episode-card-heading">
+          {isoDate && <CardDescription className="episode-card-date">{isoDate}</CardDescription>}
+          <CardTitle className="episode-card-title">
+            {episodeLink ? (
+              <Link {...episodeLink} preload="intent">
+                {episode.title}
+              </Link>
+            ) : (
+              episode.title
+            )}
+          </CardTitle>
         </div>
-      )}
-      <CardHeader className="z-10">
-        <CardTitle className="text-accent">
-          <Link
-            to="/$podcast/episodes/$id"
-            params={{ podcast, id: String(episodeNumber) }}
-            style={viewTransitionKey ? { viewTransitionName: `episode-title-${viewTransitionKey}` } : undefined}
-          >
-            {episode?.title}
-          </Link>
-        </CardTitle>
-        <CardDescription className="text-muted">{isoDate}</CardDescription>
       </CardHeader>
-      <CardContent
-        style={viewTransitionKey ? { viewTransitionName: `episode-content-${viewTransitionKey}` } : undefined}
-        className={cn("flex-1 min-h-0 text-paragraph z-10 overflow-hidden", contentClassName)}
-      >
-        {episode?.htmlDescription && (
+      {episode.htmlDescription && (
+        <CardContent className={cn("episode-card-excerpt", contentClassName)}>
           <div
             className="card-content"
-            dangerouslySetInnerHTML={{
-              __html: sanitizeContent(episode.htmlDescription),
-            }}
+            dangerouslySetInnerHTML={{ __html: sanitizeContent(episode.htmlDescription) }}
           />
-        )}
-      </CardContent>
-      <CardFooter className="mt-auto">
+        </CardContent>
+      )}
+      <CardFooter className="episode-card-footer">
         {playerProps ? (
           <Button
-            disabled={isCurrentEpisode}
-            aria-label={`${playbackLabel}: ${episode?.title ?? "פרק"}`}
-            className="z-10 w-full"
+            aria-label={`${isPlaying ? "השהה פרק" : "הפעל פרק"}: ${episode.title}`}
+            className="matchday-button matchday-button-red"
             onClick={() => playerProps.setCurrentlyPlaying(episode)}
           >
             <div className="flex items-center justify-center gap-2">
-              {episode && <PlayButton episode={episode} size="sm" />}
-              {isCurrentEpisode ? "מנגן כרגע" : "נגן פרק"}
+              <PlayButton episode={episode} size="sm" />
+              {isPlaying ? "השהה" : "נגן פרק"}
             </div>
           </Button>
         ) : (
-          <audio className="audio" controls src={episode?.audioUrl}>
+          <audio className="audio" controls src={episode.audioUrl}>
             <track kind="captions" />
           </audio>
+        )}
+        {episodeLink && (
+          <Link {...episodeLink} className="matchday-text-link" aria-label={`לפרק המלא: ${episode.title}`}>
+            לפרק המלא
+            <ArrowUpLeft size={16} aria-hidden="true" />
+          </Link>
         )}
       </CardFooter>
     </Card>
