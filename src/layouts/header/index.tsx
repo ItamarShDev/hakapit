@@ -28,11 +28,10 @@ export default function Header({ podcast }: { podcast?: PodcastName }) {
           <span className="site-brand-name">{identity?.title ?? "הכפית"}</span>
         </Link>
         <Links className="site-nav-desktop" />
-        {(!podcast || podcast === "hakapit") && (
-          <div className="site-header-signoff" dir="ltr" lang="en">
-            YOU’LL NEVER WALK ALONE
-          </div>
-        )}
+        <div className="site-header-signoff" dir="ltr" lang="en">
+          <span>YOU’LL NEVER WALK ALONE</span>
+          <abbr title="You’ll Never Walk Alone">YNWA</abbr>
+        </div>
         <MenuToggle expanded={open} onClick={() => setOpen(!open)} />
       </div>
       <div
