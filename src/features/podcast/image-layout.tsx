@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { EpisodeWithPodcast } from "~/features/podcast/types";
 
-export const FEED_IMAGE_SIZES = "76px";
+export const FEED_COVER_SIZE = 76;
+export const FEED_IMAGE_SIZES = `${FEED_COVER_SIZE}px`;
 export const FEED_LAZY_IMAGE_SIZES = `auto, ${FEED_IMAGE_SIZES}`;
 
 export const LATEST_IMAGE_SIZES = "84px";

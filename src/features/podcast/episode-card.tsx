@@ -3,7 +3,7 @@ import { Image } from "@unpic/react";
 import { Headphones } from "lucide-react";
 
 import { isSameEpisode } from "~/features/podcast/episode-identity";
-import { FEED_IMAGE_SIZES } from "~/features/podcast/image-layout";
+import { FEED_COVER_SIZE, FEED_IMAGE_SIZES } from "~/features/podcast/image-layout";
 import { PlayButton } from "~/features/podcast/play-button";
 import { usePlayer } from "~/layouts/player/provider";
 import { toDateString } from "~/lib/format-date";
@@ -46,7 +46,9 @@ export function EpisodeCard({
             fetchPriority={priority ? "high" : undefined}
             sizes={imageSizes}
             className="episode-card-cover"
-            layout="fullWidth"
+            layout="fixed"
+            width={FEED_COVER_SIZE}
+            height={FEED_COVER_SIZE}
           />
         ) : (
           <div className="episode-card-cover episode-cover-fallback">
