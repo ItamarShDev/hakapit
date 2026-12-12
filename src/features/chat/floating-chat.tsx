@@ -3,13 +3,9 @@ import { useCallback, useRef, useState } from "react";
 
 import { usePlayer } from "~/layouts/player/provider";
 import { Button } from "~/lib/ui/button";
+import { useIsDesktop } from "~/lib/use-is-desktop";
 
-type ChatProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
-
-type ChatComponent = React.ComponentType<ChatProps>;
+type ChatComponent = typeof import("./floating-chat-content").FloatingChatContent;
 
 export function FloatingChat() {
   const [Chat, setChat] = useState<ChatComponent | null>(null);
@@ -19,6 +15,7 @@ export function FloatingChat() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const loadPromiseRef = useRef<Promise<ChatComponent> | null>(null);
   const player = usePlayer();
+  const isDesktop = useIsDesktop();
 
   const loadChat = useCallback(() => {
     if (Chat) return Promise.resolve(Chat);
@@ -74,7 +71,7 @@ export function FloatingChat() {
     <div
       data-testid="floating-chat"
       className="matchday-chat-dock"
-      style={player?.playerHeight ? { bottom: `${player.playerHeight}px` } : undefined}
+      style={{ "--chat-offset": `${player?.playerHeight ?? 0}px` } as React.CSSProperties}
     >
       <Button
         ref={triggerRef}
@@ -82,6 +79,7 @@ export function FloatingChat() {
         size="lg"
         aria-expanded={open}
         aria-controls="floating-chat-panel"
+        aria-haspopup="dialog"
         onPointerEnter={() => void loadChat().catch(() => undefined)}
         onFocus={() => void loadChat().catch(() => undefined)}
         onClick={handleOpen}
@@ -105,7 +103,7 @@ export function FloatingChat() {
         </div>
       )}
 
-      {Chat && <Chat open={open} onOpenChange={handleOpenChange} />}
+      {Chat && <Chat open={open} isDesktop={isDesktop} onOpenChange={handleOpenChange} />}
     </div>
   );
 }
