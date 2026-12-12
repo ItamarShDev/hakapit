@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Links } from "~/components/links";
 import { PODCASTS } from "~/features/podcast/podcasts";
@@ -10,6 +10,7 @@ import type { PodcastName } from "~/features/podcast/podcasts";
 
 export default function Header({ podcast }: { podcast?: PodcastName }) {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const identity = podcast ? PODCASTS[podcast] : undefined;
 
   return (
@@ -32,15 +33,15 @@ export default function Header({ podcast }: { podcast?: PodcastName }) {
           <span>YOU’LL NEVER WALK ALONE</span>
           <abbr title="You’ll Never Walk Alone">YNWA</abbr>
         </div>
-        <MenuToggle expanded={open} onClick={() => setOpen(!open)} />
+        <MenuToggle ref={menuButton} expanded={open} onClick={() => setOpen(!open)} />
       </div>
-      <div
-        id={MOBILE_NAVIGATION_ID}
-        inert={!open}
-        aria-hidden={!open}
-        className={cn("site-nav-mobile", open && "site-nav-mobile-open")}
-      >
-        <Links onSelect={() => setOpen(false)} />
+      <div id={MOBILE_NAVIGATION_ID} inert={!open} className={cn("site-nav-mobile", open && "site-nav-mobile-open")}>
+        <Links
+          onSelect={() => {
+            menuButton.current?.focus({ preventScroll: true });
+            setOpen(false);
+          }}
+        />
       </div>
     </header>
   );

@@ -25,6 +25,7 @@ export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentP
   const { messages, sendMessage, isLoading, error } = chat;
   const contentRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const [input, setInput] = useState("");
   const inputDir = getDirectionFromText(input);
   const isDesktop = useIsDesktop("(min-width: 768px)");
@@ -73,16 +74,6 @@ export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentP
   }, [messages]);
 
   useEffect(() => {
-    if (!open || !isDesktop) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [open, isDesktop]);
-
-  useEffect(() => {
     if (!open || !isDesktop || isLoading || messages.length === 0) {
       return;
     }
@@ -94,7 +85,16 @@ export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentP
 
   return (
     <Drawer direction={drawerDirection} open={open} onOpenChange={onOpenChange}>
-      <DrawerContent id="floating-chat-panel" dir="rtl" className="chat-panel">
+      <DrawerContent
+        id="floating-chat-panel"
+        dir="rtl"
+        className="chat-panel"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          const target = isDesktop ? inputRef.current : closeRef.current;
+          target?.focus({ preventScroll: true });
+        }}
+      >
         <DrawerHeader className="chat-panel-header">
           <span className="chat-panel-mark">
             <MessageCircle size={22} aria-hidden="true" />
@@ -108,7 +108,7 @@ export function FloatingChatContent({ open, onOpenChange }: FloatingChatContentP
             </DrawerDescription>
           </div>
           <DrawerClose asChild>
-            <Button variant="ghost" size="icon" aria-label="סגור" className="chat-panel-close">
+            <Button ref={closeRef} variant="ghost" size="icon" aria-label="סגור" className="chat-panel-close">
               <X size={21} aria-hidden="true" />
             </Button>
           </DrawerClose>
