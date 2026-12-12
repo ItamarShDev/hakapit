@@ -1,8 +1,8 @@
+import { MessageCircle } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
 import { usePlayer } from "~/layouts/player/provider";
 import { Button } from "~/lib/ui/button";
-import { useIsDesktop } from "~/lib/use-is-desktop";
 
 type ChatProps = {
   open: boolean;
@@ -18,7 +18,6 @@ export function FloatingChat() {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const loadPromiseRef = useRef<Promise<ChatComponent> | null>(null);
-  const isDesktop = useIsDesktop("(min-width: 768px)");
   const player = usePlayer();
 
   const loadChat = useCallback(() => {
@@ -86,8 +85,9 @@ export function FloatingChat() {
         onPointerEnter={() => void loadChat().catch(() => undefined)}
         onFocus={() => void loadChat().catch(() => undefined)}
         onClick={handleOpen}
-        className={`text-accent hover:bg-accent hover:text-primary ${isDesktop ? "rounded-full" : "w-full rounded-lg"}`}
+        className="matchday-chat-trigger"
       >
+        <MessageCircle aria-hidden="true" size={18} />
         שאל אותי על ליברפול
       </Button>
 

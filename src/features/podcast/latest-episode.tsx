@@ -13,11 +13,15 @@ export function LatestEpisode({ podcast, initialEpisode }: { podcast: PodcastNam
   const episode = resolveLatestEpisode(liveEpisode, initialEpisode);
 
   if (episode === undefined) {
-    return <div className="size-22 text-center vertical-align-middle text-slate-700 italic">טוען פרק</div>;
+    return (
+      <p className="matchday-empty" role="status">
+        טוען פרק…
+      </p>
+    );
   }
 
   if (!episode) {
-    return null;
+    return <p className="matchday-empty">אין פרק זמין כרגע.</p>;
   }
 
   return <LastEpisodeCardPreview episode={{ ...episode, podcast: { name: podcast } }} />;

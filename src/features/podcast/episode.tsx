@@ -1,70 +1,68 @@
+import { Link } from "@tanstack/react-router";
 import { Image } from "@unpic/react";
+import { ArrowRight, Headphones } from "lucide-react";
 
 import { DETAIL_IMAGE_SIZES } from "~/features/podcast/image-layout";
+import { PODCASTS } from "~/features/podcast/podcasts";
+import { toDateString } from "~/lib/format-date";
 import { sanitizeContent } from "~/lib/html";
 
-import type { Episode } from "~/features/podcast/types";
+import type { PodcastName } from "~/features/podcast/podcasts";
+import type { Episode as EpisodeData } from "~/features/podcast/types";
 
-export default function Episode({ data }: { data: Episode | null }) {
-  if (!data) {
-    return null;
-  }
+export default function Episode({ data, podcast }: { data: EpisodeData | null; podcast: PodcastName }) {
+  const published = data?.publishedAt ? toDateString(new Date(data.publishedAt)) : null;
 
-  const viewTransitionKey = data.guid
-    ? String(data.guid)
-    : data?.episodeNumber != null
-      ? String(data.episodeNumber)
-      : "";
   return (
-    <section className="w-full">
-      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-14 lg:py-20">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black/20 shadow-2xl">
-              {data.imageUrl ? (
-                <Image
-                  src={data.imageUrl}
-                  className="aspect-square w-full object-cover"
-                  alt={data.title ?? "episode"}
-                  sizes={DETAIL_IMAGE_SIZES}
-                  width={768}
-                  height={768}
-                  priority
-                />
-              ) : (
-                <div className="aspect-square w-full bg-black/10" />
-              )}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-white/10 bg-black/20 p-5 shadow-2xl sm:p-8">
-              <h1
-                className="text-balance text-2xl font-semibold leading-tight text-accent sm:text-3xl"
-                style={viewTransitionKey ? { viewTransitionName: `episode-title-${viewTransitionKey}` } : undefined}
-              >
-                {data?.title}
-              </h1>
-
-              {data?.description ? (
-                <div
-                  style={viewTransitionKey ? { viewTransitionName: `episode-content-${viewTransitionKey}` } : undefined}
-                  className="mt-4 max-w-none whitespace-pre-wrap wrap-break-word text-base leading-7 text-paragraph/90 sm:text-lg"
-                  dangerouslySetInnerHTML={{
-                    __html: sanitizeContent(data.description),
-                  }}
-                />
-              ) : null}
-
-              <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-black/30 p-3">
-                <audio className="audio w-full" controls src={data.audioUrl}>
+    <section className="episode-detail">
+      <Link className="matchday-text-link episode-back" to="/$podcast" params={{ podcast }}>
+        <ArrowRight size={18} aria-hidden="true" />
+        חזרה לארכיון
+      </Link>
+      {data ? (
+        <div className="episode-detail-grid">
+          <Image
+            src={data.imageUrl || PODCASTS[podcast].imageUrl}
+            className="episode-detail-art"
+            alt=""
+            sizes={DETAIL_IMAGE_SIZES}
+            width={768}
+            height={768}
+            priority
+          />
+          <div className="episode-detail-copy">
+            <p className="matchday-kicker">
+              {PODCASTS[podcast].title}
+              {published && ` / ${published}`}
+            </p>
+            <h1>{data.title}</h1>
+            {data.audioUrl && (
+              <div className="episode-detail-audio">
+                <p id="episode-audio-label">
+                  <Headphones size={19} aria-hidden="true" /> האזנה לפרק
+                </p>
+                <audio
+                  aria-labelledby="episode-audio-label"
+                  className="audio"
+                  controls
+                  preload="metadata"
+                  src={data.audioUrl}
+                >
                   <track kind="captions" />
                 </audio>
               </div>
-            </div>
+            )}
+            {data.description && (
+              <div
+                className="episode-detail-description"
+                dangerouslySetInnerHTML={{ __html: sanitizeContent(data.description) }}
+              />
+            )}
           </div>
         </div>
-      </div>
+      ) : (
+        <h1>הפרק אינו זמין כרגע</h1>
+      )}
     </section>
   );
 }

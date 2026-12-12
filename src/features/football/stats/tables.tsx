@@ -6,7 +6,7 @@ import { LIVERPOOL_TEAM_ID } from "~/server/soccer-api/constants";
 import type { League, Table as TableType } from "~/server/soccer-api/types/league";
 
 function getStandings(league: League) {
-  return league.standings[0].table;
+  return league.standings[0]?.table ?? [];
 }
 function getTeams(league: League) {
   const standings = getStandings(league);
@@ -28,19 +28,19 @@ export function TournamentInformation({ league }: { league: League }) {
     <Table>
       <TableBody>
         <TableRow className="border-0">
-          <TableCell className="p-3 text-start w-[100px] text-slate-300 whitespace-nowrap">מחזור / סבב</TableCell>
+          <TableCell className="p-3 text-start w-[100px] whitespace-nowrap">מחזור / סבב</TableCell>
           <TableCell className="text-start p-3 font-bold capitalize">{league.standings[0].stage}</TableCell>
         </TableRow>
         <TableRow className="border-0">
-          <TableCell className="p-3 text-start w-[100px] text-slate-300 whitespace-nowrap">מיקום</TableCell>
+          <TableCell className="p-3 text-start w-[100px] whitespace-nowrap">מיקום</TableCell>
           <TableCell className="text-start p-3 font-bold">{teamStats?.position}</TableCell>
         </TableRow>
         <TableRow className="border-0" hidden={teamStats?.points === undefined}>
-          <TableCell className="p-3 text-start w-[100px] text-slate-300 whitespace-nowrap">נקודות</TableCell>
+          <TableCell className="p-3 text-start w-[100px] whitespace-nowrap">נקודות</TableCell>
           <TableCell className="text-start p-3 font-bold">{teamStats?.points}</TableCell>
         </TableRow>
         <TableRow className="border-0" hidden={teamStats?.goalDifference === undefined}>
-          <TableCell className="p-3 text-start w-[100px] text-slate-300 whitespace-nowrap">יחס שערים</TableCell>
+          <TableCell className="p-3 text-start w-[100px] whitespace-nowrap">יחס שערים</TableCell>
           <TableCell className="text-start p-3 font-bold">{teamStats?.goalDifference}</TableCell>
         </TableRow>
       </TableBody>
@@ -49,23 +49,17 @@ export function TournamentInformation({ league }: { league: League }) {
 }
 function TeamRow({ teamStats }: { teamStats: TableType }) {
   return (
-    <TableRow
-      className={cn(
-        "border-0",
-        teamStats.team.id === LIVERPOOL_TEAM_ID && "bg-primary-opaque text-accent hover:bg-primary-opaque",
-        teamStats.team.id === LIVERPOOL_TEAM_ID && teamStats.position === 1 && "text-green-400",
-      )}
-    >
+    <TableRow className={cn("border-0", teamStats.team.id === LIVERPOOL_TEAM_ID && "standings-liverpool")}>
       <TableCell className="text-start p-3 font-bold">
         <TeamNameAndAvatar hoverable team={teamStats.team} />
       </TableCell>
       <TableCell className="text-start p-3 font-bold">{teamStats.position}</TableCell>
       <TableCell className="text-start p-3 font-bold">{teamStats?.points}</TableCell>
       <TableCell className="text-start p-3 font-bold">{teamStats.playedGames}</TableCell>
-      <TableHead className="text-start hidden md:table-cell">
+      <TableCell className="text-start hidden md:table-cell" dir="ltr">
         {teamStats?.won}-{teamStats?.lost}
-      </TableHead>
-      <TableCell className="text-start p-3 font-bold">
+      </TableCell>
+      <TableCell className="text-start p-3 font-bold" dir="ltr">
         {teamStats?.goalsFor}-{teamStats?.goalsAgainst}
       </TableCell>
     </TableRow>
@@ -73,7 +67,7 @@ function TeamRow({ teamStats }: { teamStats: TableType }) {
 }
 
 export function TeamTournamentInformation({ league }: { league: League }) {
-  const playoffPosition = league.standings?.[0].type === "PLAYOFF";
+  const playoffPosition = league.standings?.[0]?.type === "PLAYOFF";
   if (playoffPosition) return <TournamentInformation league={league} />;
   const teams = getTeams(league);
   if (!teams) return null;
@@ -90,7 +84,7 @@ export function TeamTournamentInformation({ league }: { league: League }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {teams.map((standing) => (
+        {teams.filter(Boolean).map((standing) => (
           <TeamRow key={standing.team.id} teamStats={standing} />
         ))}
       </TableBody>

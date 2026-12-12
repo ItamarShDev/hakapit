@@ -1,8 +1,9 @@
 import clsx from "clsx";
+import { ArrowLeftRight } from "lucide-react";
 import { useState } from "react";
 
 import { useAllTransfers } from "~/features/football/use-football";
-import { Avatar, AvatarImage } from "~/lib/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "~/lib/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "~/lib/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "~/lib/ui/popover";
 
@@ -36,6 +37,7 @@ function TransferView({
               loading="lazy"
               className="object-cover"
             />
+            <AvatarFallback className="bg-primary text-accent">{transfer.playerName.slice(0, 2)}</AvatarFallback>
           </Avatar>
         </button>
       </PopoverTrigger>
@@ -107,14 +109,14 @@ export function RecentTransfers({ initialTransfers }: { initialTransfers?: Doc<"
   const [openTransferId, setOpenTransferId] = useState<string | null>(null);
 
   if (transfers === undefined) {
-    return <div className="size-[88px] text-center vertical-align-middle text-slate-700 italic">טוען העברות</div>;
+    return (
+      <p className="matchday-empty" role="status">
+        טוען העברות…
+      </p>
+    );
   }
 
-  if (!transfers || transfers.length === 0) {
-    return null;
-  }
-
-  const sortedTransfers = transfers.slice().sort((a, b) => {
+  const sortedTransfers = [...(transfers ?? [])].sort((a, b) => {
     const dateA = a.date ? new Date(a.date).getTime() : 0;
     const dateB = b.date ? new Date(b.date).getTime() : 0;
     return dateB - dateA;
@@ -124,7 +126,7 @@ export function RecentTransfers({ initialTransfers }: { initialTransfers?: Doc<"
     const group = sortedTransfers.filter((t) => t.direction === direction);
     if (group.length === 0) return null;
     return (
-      <div className="flex flex-col gap-2 items-center">
+      <div className="flex flex-col gap-2">
         <div className={clsx("text-sm font-semibold mb-1", colorClass)}>{title}</div>
         <ul className="avatar-grid list-none">
           {group.map((transfer) => (
@@ -148,14 +150,16 @@ export function RecentTransfers({ initialTransfers }: { initialTransfers?: Doc<"
   };
 
   return (
-    <div className="flex flex-col gap-4 items-center">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-4">
+      <div className="matchday-panel-heading">
+        <ArrowLeftRight size={21} aria-hidden="true" />
         <h2 data-testid="recent-transfers-title">העברות אחרונות</h2>
       </div>
 
-      {renderGroup("IN", "העברות פנימה (IN)", "text-green-600")}
+      {sortedTransfers.length === 0 && <p className="matchday-empty">אין העברות זמינות כרגע.</p>}
+      {renderGroup("IN", "העברות פנימה (IN)", "text-emerald-800")}
 
-      {renderGroup("OUT", "העברות חוצה (OUT)", "text-red-600")}
+      {renderGroup("OUT", "העברות חוצה (OUT)", "text-red-800")}
     </div>
   );
 }

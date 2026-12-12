@@ -6,12 +6,12 @@ import { lazy, Suspense } from "react";
 
 import ConvexProvider from "../integrations/convex/provider";
 import appCss from "../styles.css?url";
+import { isPodcastName } from "~/features/podcast/podcasts";
 import { MainLayout } from "~/layouts/main";
 import { PlayerProvider } from "~/layouts/player/provider";
 import { pageHead, SITE_TITLE, SITE_URL } from "~/lib/seo";
 
 import type { QueryClient } from "@tanstack/react-query";
-import type { PodcastName } from "~/features/podcast/podcasts";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -51,7 +51,7 @@ function getThemeColor(podcast: string | undefined) {
     case "balcony-albums":
       return "#b54f52";
     default:
-      return "#760d2a";
+      return "#220e10";
   }
 }
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -60,7 +60,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       { name: "theme-color", content: getThemeColor((params as { podcast?: string }).podcast) },
-      { name: "color-scheme", content: "dark light" },
+      { name: "color-scheme", content: "light dark" },
       ...pageHead({
         title: SITE_TITLE,
         description: "אתר הבית של משפחת הכפית",
@@ -121,15 +121,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const { podcast = "hakapit" } = useParams({ strict: false });
 
   return (
-    <html lang="he">
+    <html lang="he" dir="rtl">
       <head>
         <HeadContent />
       </head>
-      <body className={podcast}>
+      <body className={isPodcastName(podcast) ? podcast : "hakapit"}>
         <ConvexProvider>
-          <MainLayout params={{ podcast: podcast as PodcastName }}>
-            <PlayerProvider>{children}</PlayerProvider>
-          </MainLayout>
+          <PlayerProvider>
+            <MainLayout>{children}</MainLayout>
+          </PlayerProvider>
           {Devtools ? (
             <Suspense fallback={null}>
               <Devtools />

@@ -30,9 +30,7 @@ export const Route = createFileRoute("/$podcast/episodes/$id/")({
 
 function PodcastEpisode() {
   const { metadata } = Route.useLoaderData();
-  if (!metadata) {
-    return null;
-  }
+  const { podcast } = Route.useRouteContext();
 
-  return <Episode data={metadata} />;
+  return <Episode data={metadata} podcast={podcast} />;
 }

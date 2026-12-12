@@ -1,9 +1,11 @@
+import { Image } from "@unpic/react";
 import { api } from "convex/_generated/api";
 import { usePaginatedQuery } from "convex/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { EpisodeCard } from "~/features/podcast/episode-card";
 import { FEED_LAZY_IMAGE_SIZES, getEpisodeImageKey, useAdaptiveImageLayout } from "~/features/podcast/image-layout";
+import { PODCASTS } from "~/features/podcast/podcasts";
 import { usePodcastWithEpisodes } from "~/features/podcast/use-podcasts";
 import { ConvexBoundary } from "~/integrations/convex/convex-boundary";
 import { unwrapCdata } from "~/lib/rss-content";
@@ -92,7 +94,7 @@ export function shouldPrioritizeEpisodeImage(index: number) {
 
 function LiveRecovery({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="mt-4 flex items-center justify-center gap-3 text-sm text-paragraph" role="alert">
+    <div className="mt-4 flex items-center justify-center gap-3 text-sm" role="alert">
       <span>החיבור לעדכון הפרקים נכשל.</span>
       <button
         type="button"
@@ -202,12 +204,12 @@ export function MasonryFeed({
         />
       </ConvexBoundary>
       {isLoading && displayData === undefined ? (
-        <div className="mt-6 text-center text-paragraph" role="status" aria-live="polite" data-feed-state="loading">
+        <div className="mt-6 text-center" role="status" aria-live="polite" data-feed-state="loading">
           טוען פרקים...
         </div>
       ) : null}
       {displayData === null || episodes.length === 0 ? (
-        <div className="mt-6 text-center text-paragraph" role="status" aria-live="polite" data-feed-state="empty">
+        <div className="mt-6 text-center" role="status" aria-live="polite" data-feed-state="empty">
           אין פרקים זמינים כרגע.
         </div>
       ) : null}
@@ -229,12 +231,7 @@ export function MasonryFeed({
             })}
           </div>
           {isLoading && currentLimit > 10 ? (
-            <div
-              className="mt-4 text-center text-paragraph"
-              role="status"
-              aria-live="polite"
-              data-feed-state="loading-more"
-            >
+            <div className="mt-4 text-center" role="status" aria-live="polite" data-feed-state="loading-more">
               טוען פרקים נוספים...
             </div>
           ) : null}
@@ -242,7 +239,7 @@ export function MasonryFeed({
             <div className="mt-6 flex w-full justify-center">
               <button
                 type="button"
-                className="inline-flex w-fit min-w-44 items-center justify-center rounded-xl border border-white/10 bg-black/20 px-6 py-3 text-center text-sm font-medium text-white/90 shadow-md transition hover:bg-black/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="matchday-button matchday-button-red min-w-44 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={loadMore}
                 disabled={isLoading || hasLiveError}
                 aria-busy={isLoading}
@@ -270,9 +267,19 @@ export function FeedPage({
   nativeLiveBridge?: FeedLiveBridgeComponent;
   feedCard?: FeedCardComponent;
 }) {
+  const { title, imageUrl } = PODCASTS[podcast];
+  const description = unwrapCdata(data?.description ?? "");
+
   return (
-    <div className="flex flex-col items-center gap-4">
-      <span className="info crazy-font font-display p-4 font-light">{unwrapCdata(data?.description ?? "")}</span>
+    <section className="podcast-archive" aria-labelledby="archive-title">
+      <header className="podcast-masthead" data-podcast={podcast}>
+        <Image src={imageUrl} className="podcast-masthead-cover" alt="" width={128} height={128} />
+        <div className="podcast-masthead-copy">
+          <p className="matchday-kicker">ארכיון הפודקאסט</p>
+          <h1 id="archive-title">{title}</h1>
+          {description && <p className="podcast-masthead-description">{description}</p>}
+        </div>
+      </header>
       <MasonryFeed
         key={podcast}
         data={data}
@@ -281,6 +288,6 @@ export function FeedPage({
         nativeLiveBridge={nativeLiveBridge}
         feedCard={feedCard}
       />
-    </div>
+    </section>
   );
 }

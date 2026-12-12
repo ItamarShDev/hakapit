@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpLeft, AudioLines, Goal, Trophy } from "lucide-react";
 
 import { FloatingChat } from "~/features/chat/floating-chat";
-import { FullBleed, NextMatchOverview } from "~/features/football/next-match";
+import { MatchdayHero } from "~/features/football/matchday-hero";
+import { NextMatchOverview } from "~/features/football/next-match";
 import { RecentTransfers } from "~/features/football/recent-transfers";
 import { StatsTable } from "~/features/football/stats/stats";
 import { Trophies } from "~/features/football/stats/trophies";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/")({
     pageHead({
       title: SITE_TITLE,
       description: "דף הבית של משפחת הכפית",
-      image: `${SITE_URL}/icon-512x512.png`,
+      image: `${SITE_URL}/matchday-hero.webp`,
       path: "/",
     }),
 });
@@ -51,25 +52,6 @@ const useSoccerSnapshot = (initialSnapshot: Awaited<ReturnType<typeof getSoccerS
   });
 };
 
-function StatSkeleton() {
-  return (
-    <div className="w-full flex justify-center">
-      <div className="animate-pulse bg-slate-800/50 rounded-xl w-full max-w-[720px] h-48" />
-    </div>
-  );
-}
-
-function TransfersSkeleton() {
-  const skeletonIds = ["a", "b", "c", "d", "e", "f"];
-  return (
-    <div className="flex flex-wrap justify-center gap-4 w-full px-4">
-      {skeletonIds.map((id) => (
-        <div key={id} className="animate-pulse bg-slate-800/50 rounded-xl h-24 w-24" />
-      ))}
-    </div>
-  );
-}
-
 function Home() {
   const { snapshot: initialSnapshot, transfers, latestEpisode } = Route.useLoaderData();
   const convexEnabled = isConvexAvailable();
@@ -79,37 +61,85 @@ function Home() {
   const nextMatchData = soccerSnapshot?.nextMatchData ?? undefined;
 
   return (
-    <section className="lg:about lg:py-0 flex flex-col items-center justify-center h-full py-4 text-center">
-      <div className="flex flex-col w-full gap-10">
-        <Trophies />
-        <div className="flex flex-wrap justify-center">
+    <div className="matchday-home">
+      <MatchdayHero />
+      <div id="matchday" className="matchday-section-heading">
+        <div>
+          <div className="matchday-kicker" dir="ltr" lang="en">
+            <span /> MATCHDAY
+          </div>
+          <h2>מרכז המשחקים</h2>
+        </div>
+      </div>
+      <div className="matchday-grid">
+        <section className="matchday-panel matchday-fixture" aria-labelledby="fixture-title">
+          <div className="matchday-panel-heading">
+            <Goal size={22} aria-hidden="true" />
+            <h3 id="fixture-title">
+              {nextMatchData?.matchDetails?.status === "IN_PLAY" || nextMatchData?.matchDetails?.status === "PAUSED"
+                ? "עכשיו במגרש"
+                : "המשחק הבא"}
+            </h3>
+          </div>
+          {nextMatchData?.matchDetails ? (
+            <NextMatchOverview nextMatchData={nextMatchData} />
+          ) : (
+            <p className="matchday-empty" role="status">
+              {snapshotLoading ? "טוען את פרטי המשחק…" : "אין פרטי משחק זמינים כרגע."}
+            </p>
+          )}
+        </section>
+        <section className="matchday-panel matchday-latest" aria-labelledby="latest-episode-title">
+          <div className="matchday-panel-heading">
+            <AudioLines size={21} aria-hidden="true" />
+            <h3 id="latest-episode-title">הפרק האחרון</h3>
+          </div>
           {convexEnabled ? (
-            <ConvexBoundary>
+            <ConvexBoundary fallback={<p className="matchday-empty">לא ניתן לטעון את הפרק כרגע.</p>}>
               <LatestEpisode podcast="hakapit" initialEpisode={latestEpisode} />
             </ConvexBoundary>
-          ) : null}
-        </div>
-        <Suspense fallback={<TransfersSkeleton />}>
-          <div className="flex flex-wrap justify-center w-full">
-            {convexEnabled ? (
-              <ConvexBoundary>
-                <RecentTransfers initialTransfers={transfers ?? undefined} />
-              </ConvexBoundary>
-            ) : null}
+          ) : (
+            <p className="matchday-empty">אין פרק זמין כרגע.</p>
+          )}
+          <Link to="/$podcast" params={{ podcast: "hakapit" }} className="matchday-text-link">
+            ארכיון הפרקים <ArrowUpLeft size={16} aria-hidden="true" />
+          </Link>
+        </section>
+      </div>
+      <section className="matchday-standings" aria-labelledby="standings-title">
+        <div className="matchday-section-heading">
+          <div>
+            <div className="matchday-kicker" dir="ltr" lang="en">
+              <span /> THE SEASON
+            </div>
+            <h2 id="standings-title">טבלאות ומפעלים</h2>
           </div>
-        </Suspense>
-        {snapshotLoading ? (
-          <FullBleed>
-            <div className="animate-pulse bg-slate-800/60 rounded-xl h-32 w-full max-w-[720px] mx-auto" />
-          </FullBleed>
+        </div>
+        {leaguesData.length > 0 ? (
+          <StatsTable leaguesData={leaguesData} />
         ) : (
-          <NextMatchOverview nextMatchData={nextMatchData ?? undefined} />
+          <p className="matchday-empty" role="status">
+            {snapshotLoading ? "טוען טבלאות…" : "אין נתוני טבלה זמינים כרגע."}
+          </p>
         )}
-        <Suspense fallback={<StatSkeleton />}>
-          <StatsTable leaguesData={leaguesData ?? []} />
-        </Suspense>
+      </section>
+      <div className="matchday-grid matchday-club">
+        {convexEnabled && (
+          <section className="matchday-panel matchday-transfers" aria-label="העברות אחרונות">
+            <ConvexBoundary fallback={<p className="matchday-empty">לא ניתן לטעון העברות כרגע.</p>}>
+              <RecentTransfers initialTransfers={transfers ?? undefined} />
+            </ConvexBoundary>
+          </section>
+        )}
+        <section className="matchday-panel matchday-trophies" aria-labelledby="trophies-title">
+          <div className="matchday-panel-heading">
+            <Trophy size={21} aria-hidden="true" />
+            <h2 id="trophies-title">ארון הגביעים</h2>
+          </div>
+          <Trophies />
+        </section>
       </div>
       <FloatingChat />
-    </section>
+    </div>
   );
 }

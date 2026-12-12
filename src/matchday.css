@@ -1,0 +1,1038 @@
+:root {
+  --paper: #f4ead9;
+  --card-paper: #fff8ec;
+  --ink: #291515;
+  --muted-ink: #6e5148;
+  --oxblood: #270f12;
+  --lfc-red: #ac1328;
+  --bright-red: #d02337;
+  --paper-line: #ddccba;
+  --shell-width: 78rem;
+  --shell-gutter: clamp(1rem, 3.5vw, 3rem);
+  --header-height: 4.25rem;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main-content {
+  width: min(100% - 2 * var(--shell-gutter), var(--shell-width));
+  flex: 1;
+  margin-inline: auto;
+  padding-block: clamp(1rem, 2.4vw, 2rem) clamp(3.5rem, 6vw, 6.5rem);
+  view-transition-name: page-content;
+}
+
+.site :focus-visible {
+  outline: 2px solid #277f71;
+  outline-offset: 4px;
+}
+
+.site-header :focus-visible,
+.matchday-hero :focus-visible {
+  outline-color: #ffdfb6;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  inset-block-start: 0.5rem;
+  inset-inline-start: var(--shell-gutter);
+  translate: 0 -200%;
+  padding: 0.75rem 1rem;
+  background: var(--card-paper);
+  color: var(--ink);
+}
+
+.skip-link:focus {
+  translate: 0;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  background: var(--oxblood);
+  color: var(--card-paper);
+  border-block-end: 3px solid var(--bright-red);
+}
+
+.site-header-inner,
+.site-footer-inner {
+  width: min(100% - 2 * var(--shell-gutter), var(--shell-width));
+  margin-inline: auto;
+}
+
+.site-header-inner {
+  min-height: calc(var(--header-height) - 3px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.site-brand-mark {
+  display: grid;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lfc-red);
+}
+
+.site-brand-name,
+.site-footer-brand {
+  font: 400 2.25rem / 0.9 var(--font-heading);
+}
+
+.site-brand-name span {
+  color: #ff6472;
+}
+
+.site-nav {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.site-nav a {
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  color: #e6cec0;
+  border-radius: 0.2rem;
+  font-size: 0.9rem;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.site-nav a:hover,
+.site-nav a[data-status="active"] {
+  color: var(--card-paper);
+  background: #f8e7d513;
+}
+
+.site-nav a[data-status="active"] {
+  border-color: #f8e7d52e;
+}
+
+.site-header-signoff,
+.matchday-kicker,
+.matchday-hero-caption {
+  font:
+    700 0.69rem / 1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.14em;
+}
+
+.site-header-signoff {
+  color: #e5b8a3;
+  white-space: nowrap;
+}
+
+.site-header .menu-button,
+.site-nav-mobile {
+  display: none;
+}
+
+.site-footer {
+  background: var(--oxblood);
+  color: var(--paper);
+  border-block-start: 3px solid var(--bright-red);
+}
+
+.site-footer-inner,
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.site-footer-inner {
+  padding-block: 1.75rem 2rem;
+}
+
+.site-footer-links a {
+  color: #e6cec0;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.matchday-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(27rem, 38vw, 34rem);
+  overflow: hidden;
+  background: var(--oxblood);
+  color: #fff2df;
+  border-radius: 0.5rem;
+  box-shadow: 0 16px 32px -22px #321514b0;
+}
+
+.matchday-hero-art,
+.matchday-hero-art img,
+.matchday-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.matchday-hero-art {
+  z-index: -2;
+  animation: artwork-enter 850ms cubic-bezier(0.2, 0.65, 0.25, 1) both;
+}
+
+.matchday-hero-art img {
+  object-fit: cover;
+  object-position: center 50%;
+  transform: translate3d(var(--hero-x, 0), var(--hero-y, 0), 0) scale(1.035);
+  transition: transform 480ms cubic-bezier(0.1, 0.6, 0.3, 1);
+}
+
+.matchday-hero::after {
+  z-index: -1;
+  content: "";
+  background: linear-gradient(270deg, #240d10 0%, #280c0eed 19%, #300e10b0 35%, #260d1025 55%, transparent 72%);
+}
+
+.matchday-hero-content {
+  padding: 2.5rem clamp(1.5rem, 5.2vw, 4.6rem);
+  animation: hero-copy-enter 640ms cubic-bezier(0.2, 0.65, 0.25, 1) both;
+}
+
+.matchday-hero .matchday-kicker {
+  display: inline-block;
+  color: #ffe0b9;
+  border-block-end: 1px solid #ffe0b985;
+  padding-block-end: 0.5rem;
+}
+
+.matchday-hero h1 {
+  margin-block-start: 0.2rem;
+  font: 400 clamp(7rem, 12vw, 10.5rem) / 0.89 var(--font-heading);
+}
+
+.matchday-hero h1 span {
+  color: #ff4b58;
+}
+
+.matchday-hero-subtitle {
+  font: 400 clamp(2rem, 3.8vw, 3.45rem) / 1 var(--font-heading);
+}
+
+.matchday-hero-description {
+  margin-block: 0.75rem 1.5rem;
+  color: #fff1dd;
+  font-size: 1rem;
+}
+
+.matchday-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.matchday-button {
+  display: inline-flex;
+  min-height: 2.85rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff8ec;
+  border: 1px solid transparent;
+  border-radius: 0.24rem;
+  transition:
+    background 180ms ease,
+    transform 180ms ease;
+}
+
+.matchday-button:hover {
+  transform: translateY(-2px);
+}
+
+.matchday-button-red {
+  background: var(--lfc-red);
+}
+
+.matchday-button-red:hover {
+  background: #c61b30;
+}
+
+.matchday-button-outline {
+  background: #260d1077;
+  border-color: #f6dfc688;
+}
+
+.matchday-button-outline:hover {
+  background: var(--oxblood);
+}
+
+.matchday-hero-caption {
+  position: absolute;
+  inset-block-end: 1.15rem;
+  inset-inline-end: 1.15rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--oxblood);
+  color: var(--paper);
+}
+
+.matchday-hero-caption span,
+.matchday-section-heading .matchday-kicker span {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--bright-red);
+  margin-inline-end: 0.3rem;
+}
+
+.matchday-section-heading {
+  display: flex;
+  align-items: end;
+  gap: 1.25rem;
+  margin-block: clamp(1.6rem, 3.5vw, 3rem) 1rem;
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.matchday-section-heading::after {
+  content: "";
+  flex: 1;
+  margin-block-end: 0.55rem;
+  border-block-start: 1px solid var(--paper-line);
+}
+
+.matchday-section-heading .matchday-kicker {
+  display: inline-block;
+  color: #8b2029;
+}
+
+.matchday-section-heading h2 {
+  font: 400 clamp(2.55rem, 5vw, 3.65rem) / 0.94 var(--font-heading);
+}
+
+.matchday-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  gap: clamp(0.8rem, 2vw, 1.5rem);
+}
+
+.matchday-club {
+  margin-block-start: 1.5rem;
+}
+
+.matchday-panel,
+.standings-card,
+.matchday-standings > .matchday-empty {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 1.65rem);
+  border: 1px solid var(--paper-line);
+  border-radius: 0.5rem;
+  background: var(--card-paper);
+  box-shadow: 0 6px 0 -3px #ad8e7629;
+}
+
+.matchday-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.matchday-panel-heading h2,
+.matchday-panel-heading h3 {
+  font: 400 2.2rem / 0.95 var(--font-heading);
+}
+
+.matchday-panel-heading svg {
+  flex: none;
+  color: var(--lfc-red);
+}
+
+.matchday-fixture {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--oxblood);
+  border-color: #522127;
+  color: var(--card-paper);
+}
+
+.matchday-fixture::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 44%;
+  height: 145%;
+  inset: -22% auto auto 28%;
+  border: 1px solid #f5dcd517;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2.7rem #f5dcd507,
+    0 0 0 5.4rem #f5dcd505;
+}
+
+.matchday-fixture .matchday-panel-heading svg {
+  color: #ff8490;
+}
+
+.fixture-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 1.05rem 0.65rem;
+  text-align: center;
+}
+
+.fixture-team,
+.fixture-score {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+}
+
+.fixture-team bdi {
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fixture-crest {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  aspect-ratio: 1;
+  background: #fff8ec;
+  border-radius: 50%;
+}
+
+.fixture-crest img {
+  object-fit: contain;
+}
+
+.fixture-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.fixture-form button {
+  display: inline-flex;
+  color: #240e11;
+}
+
+.fixture-score span {
+  max-width: 10ch;
+  font-size: 0.63rem;
+  text-transform: uppercase;
+  color: #efceba;
+}
+
+.fixture-score strong {
+  font-size: clamp(1.45rem, 3vw, 2.4rem);
+  line-height: 1;
+}
+
+.fixture-score .fixture-live {
+  color: #ff96a1;
+}
+
+.fixture-kickoff {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-block-start: 0.7rem;
+  border-block-start: 1px solid #fff4de25;
+  padding-block-start: 0.65rem;
+  color: #f1d9c6;
+  font-size: 0.82rem;
+  gap: 0.35rem 0.65rem;
+}
+
+.matchday-latest {
+  display: flex;
+  flex-direction: column;
+}
+
+.latest-preview {
+  display: flex;
+  flex: 1;
+  gap: 0.95rem;
+  align-items: center;
+  padding-block: 1rem;
+}
+
+.latest-playback {
+  width: 5.2rem;
+  height: 5.2rem;
+  flex: none;
+  color: var(--card-paper);
+  border: 1px solid #b58274;
+  transition: transform 200ms ease;
+}
+
+.latest-playback:hover {
+  transform: translateY(-3px);
+}
+
+.latest-preview-title {
+  font-weight: 700;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  line-height: 1.4;
+}
+
+.latest-preview-title:hover,
+.matchday-text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.latest-preview-date,
+.matchday-empty {
+  color: var(--muted-ink);
+  font-size: 0.9rem;
+}
+
+.latest-preview-date {
+  margin-block-start: 0.35rem;
+}
+
+.matchday-empty {
+  margin-block: 0.9rem;
+}
+
+.matchday-fixture .matchday-empty {
+  color: #efceba;
+}
+
+.matchday-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: start;
+  color: #8b1524;
+  font-weight: 700;
+}
+
+.matchday-latest > .matchday-text-link {
+  margin-block-start: auto;
+}
+
+.standings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.standings-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.standings-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  background: #eadacf;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.standings-card th,
+.standings-card td {
+  padding: 0.5rem 0.65rem;
+}
+
+.standings-card th {
+  font-size: 0.75rem;
+  color: var(--muted-ink);
+}
+
+.standings-liverpool {
+  background: #f1d8cc;
+  color: #6c1826;
+}
+
+.matchday-trophies .avatar-grid,
+.matchday-transfers .avatar-grid {
+  margin: 0;
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(2.25rem, 3rem));
+}
+
+.matchday-trophies .avatar-grid {
+  gap: 0.85rem;
+  margin-block-start: 1rem;
+  text-align: center;
+}
+
+.matchday-trophies .avatar-grid button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0.28rem;
+  border-radius: 50%;
+  background: var(--oxblood);
+}
+
+.trophy-count {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding-block-start: 0.2rem;
+}
+
+.matchday-chat-trigger {
+  gap: 0.55rem;
+  min-height: 2.8rem;
+  padding-inline: 1rem;
+  border: 1px solid #f2ddc68c;
+  border-radius: 100vw;
+  background: var(--lfc-red);
+  color: var(--card-paper);
+  box-shadow: 0 7px 18px #2d111b44;
+}
+
+.matchday-chat-trigger:hover {
+  background: #891423;
+}
+
+.podcast-masthead {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  padding: clamp(1.15rem, 4vw, 2.5rem);
+  border-radius: 0.5rem;
+  color: var(--card-paper);
+  background: linear-gradient(120deg, hsl(var(--color-primary)), var(--oxblood));
+  box-shadow: 0 10px 22px -14px #32151492;
+}
+
+.podcast-masthead[data-podcast="hakapit"] {
+  background:
+    linear-gradient(270deg, #260d10 30%, #260d10e8 55%, #260d1063 100%),
+    url("/matchday-hero-small.webp") center 41% / cover;
+}
+
+.podcast-masthead-cover {
+  flex: 0 0 auto;
+  width: clamp(4.25rem, 13vw, 8rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid #fff8ec70;
+  border-radius: 0.25rem;
+  box-shadow: 0 8px 20px #200c1280;
+}
+
+.podcast-masthead-copy {
+  min-width: 0;
+}
+
+.podcast-masthead .matchday-kicker {
+  color: #f2c6aa;
+  font: 700 0.85rem / 1.4 var(--font-sans);
+  letter-spacing: normal;
+}
+
+.podcast-masthead h1 {
+  margin-block: 0.18rem;
+  font: 400 clamp(2.6rem, 7vw, 5.3rem) / 0.92 var(--font-heading);
+}
+
+.podcast-masthead-description {
+  max-width: 65ch;
+  color: #f6e6d5;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.masonry {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20.75rem), 1fr));
+  gap: 1rem;
+  margin-block-start: 1.4rem;
+}
+
+.episode-card {
+  display: flex;
+  min-width: 0;
+  min-height: 14rem;
+  flex-direction: column;
+  background: var(--card-paper);
+  border: 1px solid var(--paper-line);
+  border-radius: 0.5rem;
+  box-shadow: 0 5px 0 -3px #ad8e7629;
+}
+
+.episode-card-header {
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+
+.episode-card-header > * {
+  margin: 0;
+}
+
+.episode-card-cover {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
+.episode-cover-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--oxblood);
+  color: var(--card-paper);
+}
+
+.episode-card-date {
+  color: var(--muted-ink);
+  font-size: 0.75rem;
+}
+
+.episode-card-title {
+  margin-block-start: 0.28rem;
+  color: var(--ink);
+  font-size: 1.04rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.episode-card-title a:hover,
+.episode-detail-description a {
+  color: var(--lfc-red);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.episode-card-excerpt {
+  padding: 0 1rem;
+  margin-block-end: 0.9rem;
+  color: var(--muted-ink);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.episode-card-excerpt .card-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.episode-card-footer {
+  margin-block-start: auto;
+  padding: 0 1rem 1rem;
+}
+
+.episode-card-footer .matchday-button {
+  min-height: 2.65rem;
+}
+
+.episode-detail {
+  max-width: 67rem;
+  margin-inline: auto;
+}
+
+.episode-back {
+  margin-block-end: 1.2rem;
+}
+
+.episode-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.episode-detail-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  box-shadow: 0 17px 27px -18px #32151492;
+}
+
+.episode-detail-copy {
+  min-width: 0;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  background: var(--card-paper);
+  border: 1px solid var(--paper-line);
+  border-radius: 0.5rem;
+}
+
+.episode-detail-copy .matchday-kicker {
+  color: #8b2029;
+  font: 700 0.85rem / 1.4 var(--font-sans);
+  letter-spacing: normal;
+}
+
+.episode-detail h1 {
+  margin-block-start: 0.4rem;
+  font: 400 clamp(2.3rem, 4vw, 3.4rem) / 1.02 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+
+.episode-detail-audio {
+  margin-block-start: 1.35rem;
+  background: var(--oxblood);
+  border-radius: 0.38rem;
+  padding: 0.75rem;
+  color: var(--card-paper);
+}
+
+.episode-detail-audio p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+  font-weight: 700;
+}
+
+.episode-detail-audio audio {
+  display: block;
+  color-scheme: dark;
+}
+
+.episode-detail-description {
+  margin-block-start: 1.4rem;
+  color: var(--muted-ink);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.episode-detail-description p + p {
+  margin-block-start: 0.85em;
+}
+
+@keyframes artwork-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-copy-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root),
+::view-transition-group(page-content) {
+  animation: none;
+}
+
+::view-transition-old(page-content) {
+  animation: 130ms ease-in both page-out;
+}
+
+::view-transition-new(page-content) {
+  animation: 300ms cubic-bezier(0.2, 0.65, 0.25, 1) both page-in;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .matchday-panel,
+  .standings-card,
+  .episode-card {
+    transition:
+      box-shadow 240ms ease,
+      transform 240ms ease;
+  }
+
+  .matchday-panel:hover,
+  .standings-card:hover,
+  .episode-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 25px -18px #32151492;
+  }
+}
+
+@media (max-width: 54rem) {
+  .site-header-signoff {
+    display: none;
+  }
+}
+
+@media (max-width: 42rem) {
+  :root {
+    --header-height: 3.75rem;
+  }
+
+  .site-nav-desktop {
+    display: none;
+  }
+
+  .site-header .menu-button {
+    display: grid;
+    place-items: center;
+    height: 2.65rem;
+    width: 2.65rem;
+    padding: 0.45rem;
+    color: var(--card-paper);
+    border: 1px solid #fff8ec40;
+  }
+
+  .menu-button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .menu-button path {
+    fill: currentColor;
+  }
+
+  .site-nav-mobile {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms ease;
+  }
+
+  .site-nav-mobile-open {
+    grid-template-rows: 1fr;
+  }
+
+  .site-nav-mobile .site-nav {
+    min-height: 0;
+    overflow: hidden;
+    flex-direction: column;
+    padding-inline: var(--shell-gutter);
+  }
+
+  .site-nav-mobile .site-nav a {
+    padding-block: 0.7rem;
+  }
+
+  .site-nav-mobile .site-nav a:last-child {
+    margin-block-end: 0.6rem;
+  }
+
+  .matchday-grid,
+  .episode-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .episode-detail-art {
+    max-width: 18rem;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .matchday-hero {
+    min-height: 28rem;
+    align-items: end;
+  }
+
+  .matchday-hero-art {
+    height: 66%;
+  }
+
+  .matchday-hero-art img {
+    transform: none;
+  }
+
+  .matchday-hero::after {
+    background: linear-gradient(0deg, #260d10 28%, #260d10f7 39%, #260d1060 66%, transparent 86%);
+  }
+
+  .matchday-hero-content {
+    padding: 1.3rem 1.1rem 1.4rem;
+  }
+
+  .matchday-hero h1 {
+    font-size: clamp(5.7rem, 24vw, 7.5rem);
+  }
+
+  .matchday-hero-description {
+    font-size: 0.88rem;
+    margin-block: 0.5rem 0.95rem;
+  }
+
+  .matchday-hero-caption {
+    inset-block: 0.65rem auto;
+    inset-inline-end: 0.65rem;
+    font-size: 0.58rem;
+  }
+
+  .matchday-button {
+    padding-inline: 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .standings-card th,
+  .standings-card td {
+    padding-inline: 0.42rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matchday-hero-art img,
+  .matchday-button:hover,
+  .latest-playback:hover {
+    transform: none;
+  }
+}

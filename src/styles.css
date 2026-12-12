@@ -6,6 +6,7 @@
 @import "@fontsource/amatic-sc/latin-400.css";
 @import "@fontsource/karantina/hebrew-400.css";
 @import "@fontsource/karantina/latin-400.css";
+@import "./matchday.css";
 
 @theme inline {
   --font-sans: "Heebo", sans-serif;
@@ -19,13 +20,13 @@
   }
 
   .hakapit {
-    --color-primary: 350, 85%, 25%;
-    --color-primary-opaque: 350 85% 42% / 0.2;
-    --color-secondary: 177, 100%, 34.9%;
-    --color-accent: 55.6, 89.2%, 67.3%;
-    --color-background: 350 85% 10%;
-    --color-text: 0 0% 100%;
-    --color-popover: 350 85% 5%;
+    --color-primary: 354, 75%, 27%;
+    --color-primary-opaque: 354 75% 27% / 0.13;
+    --color-secondary: 166, 51%, 32%;
+    --color-accent: 40, 71%, 88%;
+    --color-background: 17, 28%, 12%;
+    --color-text: 40 71% 95%;
+    --color-popover: 355, 30%, 14%;
   }
 
   .nitk {
@@ -99,67 +100,12 @@
   direction: rtl;
 }
 
-body {
-  transition:
-    all 0.2s ease-in-out,
-    background 0.2s ease-in-out;
-}
-
 .ltr {
   direction: ltr;
 }
 
-.body {
-  background-color: hsl(var(--color-background));
-  color: hsl(var(--color-text));
-  display: grid;
-  min-height: 100vh;
-  gap: 1.25rem;
-  direction: rtl;
-  grid-template-rows: auto 1fr;
-}
-
-.main-content {
-  @apply lg:px-8 w-full p-4 overflow-y-auto;
-}
-
-.footer {
-  background-color: hsl(var(--color-primary-opaque));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-}
-
 .card-content > * {
   @apply text-ellipsis overflow-hidden;
-}
-
-.masonry {
-  @apply grid w-full gap-8;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  grid-auto-rows: minmax(350px, auto);
-}
-
-.grid-col-responsive {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-}
-
-.episode-card {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  background-color: hsl(var(--color-primary-opaque));
-  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate)
-    var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-  border: none;
-  box-shadow:
-    0 4px 6px -1px rgb(0 0 0 / 0.1),
-    0 2px 4px -2px rgb(0 0 0 / 0.1);
-}
-
-.game-title {
-  @apply grid items-center gap-5;
-  grid-template-columns: 1fr auto 1fr;
 }
 
 .audio {
@@ -184,35 +130,6 @@ audio.audio::-webkit-media-controls-timeline-container {
   background-color: hsl(var(--color-accent));
 }
 
-.header {
-  border-color: hsl(var(--color-accent));
-  background-color: hsl(var(--color-primary));
-  color: hsl(var(--color-text));
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom-width: 2px;
-  border-style: solid;
-}
-
-.hide-menu {
-  grid-template-rows: 0fr;
-}
-
-.show-menu {
-  grid-template-rows: 1fr;
-  transition-delay: 1s;
-}
-
-.header-title {
-  font-size: clamp(1.5em, 15vw, 2.5em);
-  line-height: 3rem;
-}
-
-.grid-transition {
-  transition: grid-template-rows 1s;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -227,10 +144,6 @@ audio.audio::-webkit-media-controls-timeline-container {
   ::view-transition-new(*) {
     animation: none !important;
   }
-}
-
-.header-image {
-  @apply relative w-12 h-12;
 }
 
 .info {
