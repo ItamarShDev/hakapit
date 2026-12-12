@@ -12,6 +12,7 @@ import type { Episode as EpisodeData } from "~/features/podcast/types";
 
 export default function Episode({ data, podcast }: { data: EpisodeData | null; podcast: PodcastName }) {
   const published = data?.publishedAt ? toDateString(new Date(data.publishedAt)) : null;
+  const description = data?.htmlDescription || data?.description;
 
   return (
     <section className="episode-detail">
@@ -52,10 +53,10 @@ export default function Episode({ data, podcast }: { data: EpisodeData | null; p
                 </audio>
               </div>
             )}
-            {data.description && (
+            {description && (
               <div
                 className="episode-detail-description"
-                dangerouslySetInnerHTML={{ __html: sanitizeContent(data.description) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeContent(description) }}
               />
             )}
           </div>

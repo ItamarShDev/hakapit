@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { isSameEpisode } from "./episode-identity";
 import { LatestEpisodePlaybackControl } from "./episode-preview";
 import { FeedPage, MasonryFeed, PaginatedFeedBridgeController } from "./feed";
-import { DETAIL_IMAGE_SIZES } from "./image-layout";
+import { DETAIL_IMAGE_SIZES, FEED_IMAGE_SIZES, FEED_LAZY_IMAGE_SIZES } from "./image-layout";
 import { resolveLatestEpisode } from "./latest-episode";
 import { PlayerProvider } from "~/layouts/player/provider";
 
@@ -343,7 +343,7 @@ test("disables load more while the next limit is loading", async () => {
   }
 });
 
-test("renders correctly sized thumbnail preloads and an accessible latest playback action", () => {
+test("renders responsive cover preloads and an accessible latest playback action", () => {
   const feed = {
     ...snapshot,
     episodes: [
@@ -368,9 +368,9 @@ test("renders correctly sized thumbnail preloads and an accessible latest playba
     "lazy",
   ]);
   expect([...feedMarkup.matchAll(/\bsizes="([^"]+)"/g)].map((match) => match[1])).toEqual([
-    "76px",
-    "auto, 76px",
-    "auto, 76px",
+    FEED_IMAGE_SIZES,
+    FEED_LAZY_IMAGE_SIZES,
+    FEED_LAZY_IMAGE_SIZES,
   ]);
   expect(latestMarkup).toContain('aria-label="הפעל פרק: Episode one"');
   expect(latestMarkup).toContain('sizes="84px"');

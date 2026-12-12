@@ -54,8 +54,9 @@ export function LastEpisodeCardPreview({ episode }: { episode: EpisodeWithPodcas
         <Link
           preload="intent"
           className="latest-preview-title"
-          to="/$podcast/episodes/$id"
-          params={{ podcast, id: String(episodeNumber) }}
+          {...(episodeNumber > 0
+            ? { to: "/$podcast/episodes/$id", params: { podcast, id: String(episodeNumber) } }
+            : { to: "/$podcast/latest", params: { podcast } })}
         >
           {episode?.title}
         </Link>

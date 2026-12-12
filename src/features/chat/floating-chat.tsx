@@ -73,7 +73,7 @@ export function FloatingChat() {
   return (
     <div
       data-testid="floating-chat"
-      className={"fixed bottom-0 left-4 pb-4 xs:left-0 xs:right-0 xs:px-4 z-50"}
+      className="matchday-chat-dock"
       style={player?.playerHeight ? { bottom: `${player.playerHeight}px` } : undefined}
     >
       <Button
@@ -92,19 +92,12 @@ export function FloatingChat() {
       </Button>
 
       {open && !Chat && isLoading && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mt-2 rounded-lg bg-popover p-4 text-center text-accent shadow-lg"
-        >
+        <div role="status" aria-live="polite" className="matchday-chat-feedback">
           טוען את הצ׳אט…
         </div>
       )}
       {open && !Chat && !isLoading && loadError && (
-        <div
-          role="alert"
-          className="mt-2 flex flex-col items-center gap-2 rounded-lg bg-popover p-4 text-center text-accent shadow-lg"
-        >
+        <div role="alert" className="matchday-chat-feedback">
           <span>טעינת הצ׳אט נכשלה.</span>
           <Button type="button" size="sm" onClick={handleRetry}>
             נסה שוב

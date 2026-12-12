@@ -47,11 +47,11 @@ const Devtools = import.meta.env.DEV
 function getThemeColor(podcast: string | undefined) {
   switch (podcast) {
     case "nitk":
-      return "#3d0040";
+      return "#360c3e";
     case "balcony-albums":
-      return "#b54f52";
+      return "#352337";
     default:
-      return "#220e10";
+      return "#270f12";
   }
 }
 export const Route = createRootRouteWithContext<RouterContext>()({
@@ -118,17 +118,18 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { podcast = "hakapit" } = useParams({ strict: false });
+  const { podcast } = useParams({ strict: false });
+  const activePodcast = podcast && isPodcastName(podcast) ? podcast : undefined;
 
   return (
     <html lang="he" dir="rtl">
       <head>
         <HeadContent />
       </head>
-      <body className={isPodcastName(podcast) ? podcast : "hakapit"}>
+      <body className={activePodcast ?? "hakapit"} data-podcast={activePodcast ?? "hakapit"}>
         <ConvexProvider>
           <PlayerProvider>
-            <MainLayout>{children}</MainLayout>
+            <MainLayout podcast={activePodcast}>{children}</MainLayout>
           </PlayerProvider>
           {Devtools ? (
             <Suspense fallback={null}>

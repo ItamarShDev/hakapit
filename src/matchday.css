@@ -1,18 +1,53 @@
 :root {
-  --paper: #f4ead9;
-  --card-paper: #fff8ec;
-  --ink: #291515;
-  --muted-ink: #6e5148;
   --oxblood: #270f12;
-  --lfc-red: #ac1328;
-  --bright-red: #d02337;
-  --paper-line: #ddccba;
+  --lfc-red: #b1112a;
+  --bright-red: #e32840;
   --shell-width: 78rem;
   --shell-gutter: clamp(1rem, 3.5vw, 3rem);
   --header-height: 4.25rem;
 }
 
-body {
+:root,
+[data-podcast="hakapit"] {
+  --paper: #f4ead9;
+  --card-paper: #fff8ec;
+  --ink: #291515;
+  --muted-ink: #6e5148;
+  --paper-line: #ddccba;
+  --theme-chrome: #270f12;
+  --theme-chrome-muted: #e8c6b6;
+  --theme-button: #b1112a;
+  --theme-link: #91172b;
+  --theme-highlight: #ff6b79;
+}
+
+[data-podcast="nitk"] {
+  --paper: #eee3f3;
+  --card-paper: #fff7ff;
+  --ink: #25112f;
+  --muted-ink: #664769;
+  --paper-line: #d9c1e2;
+  --theme-chrome: #360c3e;
+  --theme-chrome-muted: #ead1ef;
+  --theme-button: #7b226b;
+  --theme-link: #75206c;
+  --theme-highlight: #75f0ae;
+}
+
+[data-podcast="balcony-albums"] {
+  --paper: #eee5e9;
+  --card-paper: #fff7f7;
+  --ink: #302032;
+  --muted-ink: #654b61;
+  --paper-line: #dbc7d3;
+  --theme-chrome: #352337;
+  --theme-chrome-muted: #efd1dc;
+  --theme-button: #963c50;
+  --theme-link: #8a3245;
+  --theme-highlight: #a1d7f4;
+}
+
+body[data-podcast] {
   background: var(--paper);
   color: var(--ink);
 }
@@ -32,13 +67,14 @@ body {
 }
 
 .site :focus-visible {
-  outline: 2px solid #277f71;
+  outline: 2px solid var(--theme-link);
   outline-offset: 4px;
 }
 
 .site-header :focus-visible,
+.site-footer :focus-visible,
 .matchday-hero :focus-visible {
-  outline-color: #ffdfb6;
+  outline-color: var(--theme-highlight);
 }
 
 .skip-link {
@@ -60,9 +96,9 @@ body {
   position: sticky;
   z-index: 30;
   top: 0;
-  background: var(--oxblood);
+  background: var(--theme-chrome);
   color: var(--card-paper);
-  border-block-end: 3px solid var(--bright-red);
+  border-block-end: 3px solid var(--theme-highlight);
 }
 
 .site-header-inner,
@@ -85,6 +121,14 @@ body {
   gap: 0.65rem;
 }
 
+.site-brand-cover {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  object-fit: cover;
+  border-radius: 0.3rem;
+}
+
 .site-brand-mark {
   display: grid;
   width: 2.4rem;
@@ -100,7 +144,7 @@ body {
 }
 
 .site-brand-name span {
-  color: #ff6472;
+  color: var(--theme-highlight);
 }
 
 .site-nav {
@@ -111,7 +155,7 @@ body {
 .site-nav a {
   padding: 0.6rem 1rem;
   border: 1px solid transparent;
-  color: #e6cec0;
+  color: var(--theme-chrome-muted);
   border-radius: 0.2rem;
   font-size: 0.9rem;
   transition:
@@ -139,7 +183,7 @@ body {
 }
 
 .site-header-signoff {
-  color: #e5b8a3;
+  color: var(--theme-chrome-muted);
   white-space: nowrap;
 }
 
@@ -149,9 +193,9 @@ body {
 }
 
 .site-footer {
-  background: var(--oxblood);
-  color: var(--paper);
-  border-block-start: 3px solid var(--bright-red);
+  background: var(--theme-chrome);
+  color: var(--card-paper);
+  border-block-start: 3px solid var(--theme-highlight);
 }
 
 .site-footer-inner,
@@ -168,7 +212,7 @@ body {
 }
 
 .site-footer-links a {
-  color: #e6cec0;
+  color: var(--theme-chrome-muted);
   font-size: 0.82rem;
   text-decoration: underline;
   text-underline-offset: 0.22em;
@@ -273,11 +317,11 @@ body {
 }
 
 .matchday-button-red {
-  background: var(--lfc-red);
+  background: var(--theme-button);
 }
 
 .matchday-button-red:hover {
-  background: #c61b30;
+  background: color-mix(in srgb, var(--theme-button), var(--theme-chrome) 24%);
 }
 
 .matchday-button-outline {
@@ -473,6 +517,8 @@ body {
 .matchday-latest {
   display: flex;
   flex-direction: column;
+  border-block-start: 3px solid var(--lfc-red);
+  background: linear-gradient(145deg, #fff8ec 45%, #f2d6ce);
 }
 
 .latest-preview {
@@ -531,7 +577,7 @@ body {
   align-items: center;
   gap: 0.45rem;
   align-self: start;
-  color: #8b1524;
+  color: var(--theme-link);
   font-weight: 700;
 }
 
@@ -608,7 +654,7 @@ body {
 
 .matchday-chat-trigger {
   gap: 0.55rem;
-  min-height: 2.8rem;
+  min-height: 2.85rem;
   padding-inline: 1rem;
   border: 1px solid #f2ddc68c;
   border-radius: 100vw;
@@ -622,14 +668,28 @@ body {
 }
 
 .podcast-masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: clamp(1rem, 3vw, 2.25rem);
   padding: clamp(1.15rem, 4vw, 2.5rem);
   border-radius: 0.5rem;
   color: var(--card-paper);
-  background: linear-gradient(120deg, hsl(var(--color-primary)), var(--oxblood));
-  box-shadow: 0 10px 22px -14px #32151492;
+  background: linear-gradient(120deg, var(--theme-button), var(--theme-chrome) 70%);
+  border-block-end: 3px solid var(--theme-highlight);
+  box-shadow: 0 12px 24px -14px var(--theme-chrome);
+}
+
+.podcast-masthead::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 1.5px) 0 0 / 7px 7px;
+  mask-image: linear-gradient(90deg, black, transparent 68%);
+  opacity: 0.16;
+  content: "";
 }
 
 .podcast-masthead[data-podcast="hakapit"] {
@@ -654,7 +714,7 @@ body {
 }
 
 .podcast-masthead .matchday-kicker {
-  color: #f2c6aa;
+  color: var(--theme-highlight);
   font: 700 0.85rem / 1.4 var(--font-sans);
   letter-spacing: normal;
 }
@@ -666,7 +726,7 @@ body {
 
 .podcast-masthead-description {
   max-width: 65ch;
-  color: #f6e6d5;
+  color: var(--theme-chrome-muted);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -681,7 +741,6 @@ body {
 .episode-card {
   display: flex;
   min-width: 0;
-  min-height: 14rem;
   flex-direction: column;
   background: var(--card-paper);
   border: 1px solid var(--paper-line);
@@ -690,55 +749,74 @@ body {
 }
 
 .episode-card-header {
-  display: flex;
-  flex-direction: row;
-  align-items: start;
-  gap: 0.9rem;
-  padding: 1rem;
-}
-
-.episode-card-header > * {
-  margin: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(12.5rem, 18vw, 16rem);
+  padding: 0;
+  border-radius: 0.45rem 0.45rem 0 0;
+  background: var(--theme-chrome);
 }
 
 .episode-card-cover {
-  flex: none;
-  width: 76px;
-  height: 76px;
-  border-radius: 0.25rem;
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  border-radius: inherit;
 }
 
-.episode-cover-fallback {
-  display: grid;
-  place-items: center;
-  background: var(--oxblood);
-  color: var(--card-paper);
+.episode-card-header::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    0deg,
+    var(--theme-chrome) 5%,
+    color-mix(in srgb, var(--theme-chrome) 84%, transparent) 30%,
+    transparent 84%
+  );
+  content: "";
+}
+
+.episode-card-heading {
+  min-width: 0;
+  padding: 1.05rem 1rem;
+  color: #fff8ef;
 }
 
 .episode-card-date {
-  color: var(--muted-ink);
-  font-size: 0.75rem;
+  color: var(--theme-chrome-muted);
+  font: 700 0.74rem / 1.25 var(--font-sans);
 }
 
 .episode-card-title {
-  margin-block-start: 0.28rem;
-  color: var(--ink);
-  font-size: 1.04rem;
-  line-height: 1.42;
+  margin-block-start: 0.4rem;
+  font: 700 clamp(1.04rem, 1.6vw, 1.32rem) / 1.3 var(--font-sans);
   overflow-wrap: anywhere;
 }
 
-.episode-card-title a:hover,
+.episode-card-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.episode-card-header a:focus-visible {
+  outline-color: var(--theme-highlight);
+}
+
 .episode-detail-description a {
-  color: var(--lfc-red);
+  color: var(--theme-link);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
 .episode-card-excerpt {
-  padding: 0 1rem;
-  margin-block-end: 0.9rem;
+  padding: 0.95rem 1rem 0;
   color: var(--muted-ink);
   font-size: 0.86rem;
   overflow-wrap: anywhere;
@@ -752,8 +830,11 @@ body {
 }
 
 .episode-card-footer {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-block-start: auto;
-  padding: 0 1rem 1rem;
+  padding: 0.95rem 1rem 1rem;
 }
 
 .episode-card-footer .matchday-button {
@@ -790,11 +871,12 @@ body {
   padding: clamp(1.2rem, 3vw, 2rem);
   background: var(--card-paper);
   border: 1px solid var(--paper-line);
+  border-block-start: 3px solid var(--theme-button);
   border-radius: 0.5rem;
 }
 
 .episode-detail-copy .matchday-kicker {
-  color: #8b2029;
+  color: var(--theme-link);
   font: 700 0.85rem / 1.4 var(--font-sans);
   letter-spacing: normal;
 }
@@ -807,10 +889,10 @@ body {
 
 .episode-detail-audio {
   margin-block-start: 1.35rem;
-  background: var(--oxblood);
+  background: var(--theme-chrome);
   border-radius: 0.38rem;
   padding: 0.75rem;
-  color: var(--card-paper);
+  color: #fff8ef;
 }
 
 .episode-detail-audio p {

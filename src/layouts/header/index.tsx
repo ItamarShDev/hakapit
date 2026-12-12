@@ -3,27 +3,42 @@ import { AudioLines } from "lucide-react";
 import { useState } from "react";
 
 import { Links } from "~/components/links";
+import { PODCASTS } from "~/features/podcast/podcasts";
 import { MenuToggle, MOBILE_NAVIGATION_ID } from "~/layouts/header/menu";
 import { cn } from "~/lib/utils";
 
-export default function Header() {
+import type { PodcastName } from "~/features/podcast/podcasts";
+
+export default function Header({ podcast }: { podcast?: PodcastName }) {
   const [open, setOpen] = useState(false);
+  const identity = podcast ? PODCASTS[podcast] : undefined;
 
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link to="/" className="site-brand" onClick={() => setOpen(false)}>
-          <span className="site-brand-mark">
-            <AudioLines size={22} aria-hidden="true" />
-          </span>
+        <Link
+          {...(podcast ? { to: "/$podcast", params: { podcast } } : { to: "/" })}
+          className="site-brand"
+          onClick={() => setOpen(false)}
+        >
+          {identity ? (
+            <img className="site-brand-cover" src={identity.imageUrl} width={40} height={40} alt="" />
+          ) : (
+            <span className="site-brand-mark">
+              <AudioLines size={22} aria-hidden="true" />
+            </span>
+          )}
           <span className="site-brand-name">
-            הכפית<span>.</span>
+            {identity?.title ?? "הכפית"}
+            <span>.</span>
           </span>
         </Link>
         <Links className="site-nav-desktop" />
-        <div className="site-header-signoff" dir="ltr" lang="en">
-          YOU’LL NEVER WALK ALONE
-        </div>
+        {(!podcast || podcast === "hakapit") && (
+          <div className="site-header-signoff" dir="ltr" lang="en">
+            YOU’LL NEVER WALK ALONE
+          </div>
+        )}
         <MenuToggle expanded={open} onClick={() => setOpen(!open)} />
       </div>
       <div
