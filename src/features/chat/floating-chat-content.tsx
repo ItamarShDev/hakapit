@@ -14,11 +14,12 @@ type FloatingChatContentProps = {
   open: boolean;
   isDesktop: boolean;
   onOpenChange: (open: boolean) => void;
+  restoreFocus: () => void;
 };
 
 const CHAT_PROMPTS = ["מתי המשחק הבא של ליברפול?", "איך ליברפול פתחה את העונה?", "ספר לי על ההיסטוריה של אנפילד"];
 
-export function FloatingChatContent({ open, isDesktop, onOpenChange }: FloatingChatContentProps) {
+export function FloatingChatContent({ open, isDesktop, onOpenChange, restoreFocus }: FloatingChatContentProps) {
   const chat = useChat({
     connection: fetchServerSentEvents("/api/chat"),
   });
@@ -209,6 +210,10 @@ export function FloatingChatContent({ open, isDesktop, onOpenChange }: FloatingC
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           closeRef.current?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          restoreFocus();
         }}
       >
         {panel}
