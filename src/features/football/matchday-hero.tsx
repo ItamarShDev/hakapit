@@ -27,14 +27,12 @@ export function MatchdayHero() {
         <img src="/matchday-hero.webp" alt="" width={1672} height={941} fetchPriority="high" />
       </picture>
       <div className="matchday-hero-content">
-        <p className="matchday-kicker" lang="en" dir="ltr">
-          FROM THE KOP, WITH LOVE
-        </p>
-        <h1 id="matchday-title">
-          הכפית<span>.</span>
-        </h1>
-        <p className="matchday-hero-subtitle">ליברפול בעברית.</p>
-        <p className="matchday-hero-description">הפודקאסט, המשחקים וכל מה שקורה סביב אנפילד.</p>
+        <div className="matchday-stars" aria-hidden="true">
+          ★★★★★★
+        </div>
+        <h1 id="matchday-title">הכפית</h1>
+        <p className="matchday-hero-subtitle">ליברפול בעברית</p>
+        <p className="matchday-hero-description">הפודקאסט של אוהדי ליברפול בישראל</p>
         <div className="matchday-actions">
           <Link className="matchday-button matchday-button-red" to="/$podcast" params={{ podcast: "hakapit" }}>
             <Headphones size={19} aria-hidden="true" />
@@ -45,9 +43,6 @@ export function MatchdayHero() {
             למרכז המשחקים
           </a>
         </div>
-      </div>
-      <div className="matchday-hero-caption" dir="ltr" lang="en">
-        <span /> LIVERPOOL FC
       </div>
     </section>
   );

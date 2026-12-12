@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/lib/
 export function Trophies() {
   const trophies = [
     { tournamentId: 42, name: "Champions League", won: 6 },
-    { tournamentId: 47, name: "Premier League", won: 19 },
+    { tournamentId: 47, name: "English league titles", won: 20 },
     { tournamentId: 132, name: "FA Cup", won: 8 },
     { tournamentId: 133, name: "EFL Cup", won: 10 },
     { tournamentId: 73, name: "Europa League", won: 3 },

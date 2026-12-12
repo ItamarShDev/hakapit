@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { AudioLines } from "lucide-react";
 import { useState } from "react";
 
 import { Links } from "~/components/links";
@@ -24,14 +23,9 @@ export default function Header({ podcast }: { podcast?: PodcastName }) {
           {identity ? (
             <img className="site-brand-cover" src={identity.imageUrl} width={40} height={40} alt="" />
           ) : (
-            <span className="site-brand-mark">
-              <AudioLines size={22} aria-hidden="true" />
-            </span>
+            <img className="site-crest" src="/liverpool-logo.webp" width={34} height={46} alt="" />
           )}
-          <span className="site-brand-name">
-            {identity?.title ?? "הכפית"}
-            <span>.</span>
-          </span>
+          <span className="site-brand-name">{identity?.title ?? "הכפית"}</span>
         </Link>
         <Links className="site-nav-desktop" />
         {(!podcast || podcast === "hakapit") && (

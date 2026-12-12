@@ -47,11 +47,11 @@ const Devtools = import.meta.env.DEV
 function getThemeColor(podcast: string | undefined) {
   switch (podcast) {
     case "nitk":
-      return "#360c3e";
+      return "#310039";
     case "balcony-albums":
-      return "#352337";
+      return "#291b37";
     default:
-      return "#270f12";
+      return "#780a22";
   }
 }
 export const Route = createRootRouteWithContext<RouterContext>()({

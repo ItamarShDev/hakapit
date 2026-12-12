@@ -63,6 +63,13 @@ function Home() {
   return (
     <div className="matchday-home">
       <MatchdayHero />
+      <section className="matchday-trophies" aria-labelledby="trophies-title">
+        <div className="matchday-panel-heading">
+          <Trophy size={21} aria-hidden="true" />
+          <h2 id="trophies-title">ארון הגביעים</h2>
+        </div>
+        <Trophies />
+      </section>
       <div id="matchday" className="matchday-section-heading">
         <div>
           <div className="matchday-kicker" dir="ltr" lang="en">
@@ -123,22 +130,13 @@ function Home() {
           </p>
         )}
       </section>
-      <div className="matchday-grid matchday-club">
-        {convexEnabled && (
-          <section className="matchday-panel matchday-transfers" aria-label="העברות אחרונות">
-            <ConvexBoundary fallback={<p className="matchday-empty">לא ניתן לטעון העברות כרגע.</p>}>
-              <RecentTransfers initialTransfers={transfers ?? undefined} />
-            </ConvexBoundary>
-          </section>
-        )}
-        <section className="matchday-panel matchday-trophies" aria-labelledby="trophies-title">
-          <div className="matchday-panel-heading">
-            <Trophy size={21} aria-hidden="true" />
-            <h2 id="trophies-title">ארון הגביעים</h2>
-          </div>
-          <Trophies />
+      {convexEnabled && (
+        <section className="matchday-panel matchday-transfers" aria-label="העברות אחרונות">
+          <ConvexBoundary fallback={<p className="matchday-empty">לא ניתן לטעון העברות כרגע.</p>}>
+            <RecentTransfers initialTransfers={transfers ?? undefined} />
+          </ConvexBoundary>
         </section>
-      </div>
+      )}
       <FloatingChat />
     </div>
   );

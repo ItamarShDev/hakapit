@@ -157,9 +157,9 @@ export function RecentTransfers({ initialTransfers }: { initialTransfers?: Doc<"
       </div>
 
       {sortedTransfers.length === 0 && <p className="matchday-empty">אין העברות זמינות כרגע.</p>}
-      {renderGroup("IN", "העברות פנימה (IN)", "text-emerald-800")}
+      {renderGroup("IN", "העברות פנימה (IN)", "text-emerald-300")}
 
-      {renderGroup("OUT", "העברות חוצה (OUT)", "text-red-800")}
+      {renderGroup("OUT", "העברות חוצה (OUT)", "text-red-300")}
     </div>
   );
 }

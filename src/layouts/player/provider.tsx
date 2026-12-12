@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { AudioLines, X } from "lucide-react";
-import { createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 
+import { PlayerControls } from "./controls";
 import { isPodcastName, PODCASTS } from "~/features/podcast/podcasts";
 import { Button } from "~/lib/ui/button";
 import { Toaster } from "~/lib/ui/sonner";
@@ -18,24 +19,20 @@ type PlayerContextType = {
 };
 
 const PlayerContext = createContext<PlayerContextType | null>(null);
-const Player = forwardRef(function Player(
-  {
-    episode,
-    closePlayer,
-    containerRef,
-    onPlayStateChange,
-  }: {
-    episode: Episode | undefined;
-    closePlayer: () => void;
-    containerRef: React.Ref<HTMLDivElement>;
-    onPlayStateChange: (playing: boolean) => void;
-  },
-  ref: React.ForwardedRef<HTMLAudioElement>,
-) {
+function Player({
+  audio,
+  containerRef,
+  onPlayStateChange,
+}: {
+  audio: React.RefObject<HTMLAudioElement | null>;
+  containerRef: React.Ref<HTMLDivElement>;
+  onPlayStateChange: (playing: boolean) => void;
+}) {
+  const { currentlyPlaying: episode, setCurrentlyPlaying, isPlaying } = useContext(PlayerContext)!;
   const showError = useCallback(() => {
-    closePlayer();
+    setCurrentlyPlaying();
     toast.error("הניגון נכשל", { description: "סביר להניח שנחסמת על ידי השירות" });
-  }, [closePlayer]);
+  }, [setCurrentlyPlaying]);
   const name = episode?.podcast?.name;
   const podcast = name && isPodcastName(name) ? name : "hakapit";
 
@@ -62,34 +59,28 @@ const Player = forwardRef(function Player(
             )}
           </div>
         </div>
-        <audio
-          ref={ref}
-          className="episode-player-controls"
-          aria-label="בקרי השמעת הפרק"
-          controls
-          preload="metadata"
+        <PlayerControls
+          audio={audio}
           src={episode?.audioUrl}
-          onPlaying={() => onPlayStateChange(true)}
-          onPause={() => onPlayStateChange(false)}
-          onEnded={() => onPlayStateChange(false)}
+          playing={isPlaying}
+          onToggle={() => setCurrentlyPlaying(episode)}
+          onPlayingChange={onPlayStateChange}
           onError={showError}
-        >
-          <track kind="captions" />
-        </audio>
+        />
         <Button
           type="button"
           variant="ghost"
           size="icon"
           className="episode-player-close"
           aria-label="סגור נגן"
-          onClick={closePlayer}
+          onClick={() => setCurrentlyPlaying()}
         >
           <X size={20} aria-hidden="true" />
         </Button>
       </section>
     </div>
   );
-});
+}
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [currentlyPlaying, setCurrentlyPlaying] = useState<Episode | undefined>(undefined);
@@ -123,7 +114,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           setCurrentlyPlaying(episode);
         });
       }
-      void audio.play().catch(() => undefined);
+      void audio.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "NotAllowedError") {
+          toast.error("יש ללחוץ על הפעלה בנגן כדי להתחיל להאזין");
+        }
+      });
     },
     [closePlayer, currentlyPlaying?.audioUrl],
   );
@@ -142,13 +137,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       value={{ currentlyPlaying, setCurrentlyPlaying: setCurrentEpisode, isPlaying, playerHeight }}
     >
       <div style={{ marginBottom: playerHeight > 0 ? `${playerHeight}px` : undefined }}>{children}</div>
-      <Player
-        episode={currentlyPlaying}
-        ref={ref}
-        closePlayer={closePlayer}
-        containerRef={playerContainerRef}
-        onPlayStateChange={setIsPlaying}
-      />
+      <Player audio={ref} containerRef={playerContainerRef} onPlayStateChange={setIsPlaying} />
       <Toaster richColors closeButton dir="rtl" />
     </PlayerContext.Provider>
   );
