@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@tanstack/devtools-vite": "^0.8.5",
-    "@tanstack/react-devtools": "^0.10.12",
+    "@tanstack/react-devtools": "^0.10.15",
     "@tanstack/react-query-devtools": "^5.102.8",
     "@tanstack/react-router-devtools": "^1.167.1",
     "@types/bun": "^1.4.2",
