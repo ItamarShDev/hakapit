@@ -27,7 +27,7 @@
     "@tanstack/ai": "^0.54.0",
     "@tanstack/ai-gemini": "^0.29.2",
     "@tanstack/ai-react": "^0.24.1",
-    "@tanstack/react-query": "^5.102.8",
+    "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-router": "^1.170.35",
     "@tanstack/react-router-ssr-query": "^1.167.2",
     "@tanstack/react-start": "^1.168.60",
@@ -53,7 +53,7 @@
   "devDependencies": {
     "@tanstack/devtools-vite": "^0.8.5",
     "@tanstack/react-devtools": "^0.10.12",
-    "@tanstack/react-query-devtools": "^5.102.8",
+    "@tanstack/react-query-devtools": "^5.108.7",
     "@tanstack/react-router-devtools": "^1.167.1",
     "@types/bun": "^1.4.2",
     "@types/node": "^26.1.2",
