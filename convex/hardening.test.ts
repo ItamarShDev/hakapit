@@ -1,8 +1,9 @@
-import { expect, test } from "bun:test";
+import { expect, mock, test } from "bun:test";
 import { convexTest } from "convex-test";
 
 import { api, internal } from "./_generated/api";
 import { parseCachedJson, withRefreshLease } from "./cache";
+import { pickNextMatch } from "./football";
 import schema from "./schema";
 
 import type { Id } from "./_generated/dataModel";
@@ -19,6 +20,91 @@ const modules = {
 };
 
 const createTest = () => convexTest(schema, modules);
+
+test("the earlier cup tie wins regardless of order, but live games always win", () => {
+  const now = Date.parse("2026-12-15T10:00:00Z");
+  const spurs = { utcDate: "2026-12-19T17:30:00Z", status: "TIMED", awayTeam: { name: "Tottenham" } };
+  const cup = { utcDate: "2026-12-16T20:00:00Z", status: "SCHEDULED", awayTeam: { name: "Bournemouth" } };
+  expect(pickNextMatch([spurs, cup], now)).toEqual(cup);
+  expect(pickNextMatch([cup, spurs], Date.parse("2026-12-17T00:00:00Z"))).toEqual(spurs);
+  for (const status of ["IN_PLAY", "PAUSED"]) {
+    const live = { ...spurs, status };
+    expect(pickNextMatch([cup, live], now)).toEqual(live);
+  }
+});
+
+test("the snapshot caches GOAL fixtures, resolves football-data form IDs and tolerates rate limits", async () => {
+  const t = createTest();
+  const now = Date.now();
+  const kickoff = new Date(now + 3600000).toISOString();
+  const later = new Date(now + 7200000).toISOString();
+  const seed = (dataType: string, data: unknown, expiresAt = now + 60000) =>
+    t.mutation(internal.cache.updateCacheTracking, {
+      dataType,
+      source: "test",
+      expiresAt,
+      payload: JSON.stringify(data),
+    });
+  const liverpool = { id: 64, name: "Liverpool FC" };
+  const bournemouth = { id: 1044, name: "AFC Bournemouth" };
+  const leagueGame = { id: 123, status: "TIMED", utcDate: later, awayTeam: { name: "Tottenham" }, homeTeam: liverpool };
+  await seed("team-64", { ...liverpool, runningCompetitions: [{ code: "PL" }] });
+  await seed("league-PL", { standings: [{ table: [{ team: bournemouth }] }] });
+  await seed("games-liverpool-next", { matches: [leagueGame] });
+  await seed("games-64-past-5", { matches: [] });
+  await seed("games-1044-past-5", { matches: [{ id: 99 }] });
+  const cup = {
+    id: "cup",
+    leagueName: "League Cup",
+    matchStatus: "SCHEDULED",
+    kickoffUtc: kickoff,
+    homeTeamId: "cmr7hvad33yp7rx06q6tlbmde",
+    homeTeamName: "Liverpool",
+    awayTeamId: "away",
+    awayTeamName: "Bournemouth",
+  };
+  const original = process.env.GOAL_API_KEY;
+  process.env.GOAL_API_KEY = "test";
+  const originalFetch = globalThis.fetch;
+  const request = mock(async () => new Response(null, { status: 429 }))
+    .mockResolvedValueOnce(
+      Response.json({
+        data: [{ ...cup, id: "pl", kickoffUtc: later, awayTeamName: "Tottenham", leagueName: "Premier League" }, cup],
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        data: [{ ...cup, matchStatus: "LIVE", matchPeriod: "HALF_TIME", homeTeamScore: "1", awayTeamScore: "0" }],
+      }),
+    );
+  try {
+    globalThis.fetch = Object.assign(request, { preconnect: originalFetch.preconnect });
+    const read = () => t.action(internal.football.refreshSnapshot, {});
+    const snapshot = await read();
+    expect(snapshot.nextMatchData.matchDetails).toMatchObject({
+      id: "goal:cup",
+      utcDate: kickoff,
+      awayTeam: bournemouth,
+    });
+    expect(snapshot.nextMatchData.awayForm).toEqual([{ id: 99 }]);
+    await read();
+    expect(request).toHaveBeenCalledTimes(1);
+    await seed("soccer-snapshot", snapshot, 0);
+    expect((await read()).nextMatchData.matchDetails).toMatchObject({
+      status: "PAUSED",
+      score: { fullTime: { home: 1, away: 0 } },
+    });
+    await seed("soccer-snapshot", snapshot, 0);
+    expect((await read()).nextMatchData.matchDetails?.id).toBe("goal:cup");
+    await seed("soccer-snapshot", null, 0);
+    expect((await read()).nextMatchData.matchDetails?.id).toBe(123);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (original === undefined) delete process.env.GOAL_API_KEY;
+    else process.env.GOAL_API_KEY = original;
+  }
+});
+
 const actionContext = (t: ReturnType<typeof createTest>) =>
   ({
     runQuery: t.query.bind(t),
