@@ -108,7 +108,9 @@ export function pickNextMatch<T extends Match>(matches: T[] = [], now = Date.now
     if (isLive(match)) return match;
     if (!match.status || !UPCOMING_STATUSES.includes(match.status) || !match.utcDate) continue;
     const kickoff = Date.parse(match.utcDate);
-    if (kickoff >= now && kickoff < nextTime) {
+    // Allow one refresh window for the provider to report live status.
+    // matchTtl polls these recently started games at the live interval.
+    if (kickoff >= now - FIXTURES_TTL_MS && kickoff < nextTime) {
       earliest = match;
       nextTime = kickoff;
     }

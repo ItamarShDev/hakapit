@@ -26,6 +26,8 @@ test("the earlier cup tie wins regardless of order, but live games always win", 
   const spurs = { utcDate: "2026-12-19T17:30:00Z", status: "TIMED", awayTeam: { name: "Tottenham" } };
   const cup = { utcDate: "2026-12-16T20:00:00Z", status: "SCHEDULED", awayTeam: { name: "Bournemouth" } };
   expect(pickNextMatch([spurs, cup], now)).toEqual(cup);
+  expect(pickNextMatch([spurs, cup], Date.parse("2026-12-16T20:00:01Z"))).toEqual(cup);
+  expect(pickNextMatch([spurs, cup], Date.parse("2026-12-16T20:21:00Z"))).toEqual(spurs);
   expect(pickNextMatch([cup, spurs], Date.parse("2026-12-17T00:00:00Z"))).toEqual(spurs);
   for (const status of ["IN_PLAY", "PAUSED"]) {
     const live = { ...spurs, status };
