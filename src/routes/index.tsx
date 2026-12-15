@@ -85,7 +85,7 @@ function Home() {
             <h3 id="fixture-title">
               {nextMatchData?.matchDetails?.status === "IN_PLAY" || nextMatchData?.matchDetails?.status === "PAUSED"
                 ? "עכשיו במגרש"
-                : "המשחק הבא"}
+                : "המשחק הבא בסיקור שלנו"}
             </h3>
           </div>
           {nextMatchData?.matchDetails ? (
@@ -95,6 +95,9 @@ function Home() {
               {snapshotLoading ? "טוען את פרטי המשחק…" : "אין פרטי משחק זמינים כרגע."}
             </p>
           )}
+          <a href="https://www.liverpoolfc.com/matches/mens-team/fixtures" className="matchday-text-link">
+            ללוח המשחקים הרשמי של ליברפול <ArrowUpLeft size={16} aria-hidden="true" />
+          </a>
         </section>
         <section className="matchday-panel matchday-latest" aria-labelledby="latest-episode-title">
           <div className="matchday-panel-heading">

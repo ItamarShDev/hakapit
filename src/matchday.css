@@ -610,6 +610,12 @@ body[data-podcast] {
   font-weight: 700;
 }
 
+.matchday-fixture > .matchday-text-link {
+  display: flex;
+  width: fit-content;
+  margin: 0.75rem auto 0;
+}
+
 .matchday-latest > .matchday-text-link {
   margin-block-start: auto;
 }
