@@ -4,10 +4,10 @@ import { formatMatchKickoff } from "./kickoff-time";
 import { getDisplayScore } from "./score";
 import Form from "~/features/football/stats/form";
 
-import type { NextMatchData } from "~/server/soccer-api";
-import type { Match, Team } from "~/server/soccer-api/types/team-matches";
+import type { FixtureTeamData, NextMatchData } from "~/server/soccer-api";
+import type { Match } from "~/server/soccer-api/types/team-matches";
 
-function FixtureTeam({ team, form }: { team: Team; form: Match[] | null }) {
+function FixtureTeam({ team, form }: { team: FixtureTeamData; form: Match[] | null }) {
   return (
     <div className="fixture-team">
       <div className="fixture-crest">

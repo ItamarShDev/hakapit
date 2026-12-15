@@ -35,6 +35,12 @@ node .output/server/index.mjs
 
 The build writes the server entry point to `.output/server/index.mjs` and static assets to `.output/public`. The endpoints use the existing backend and may refresh normal feed data.
 
+## Liverpool fixtures
+
+Set `GOAL_API_KEY` in Convex to enable Liverpool fixtures across competitions. The soccer snapshot caches the selected match. Keep `FOOTBALL_DATA_API_KEY` for team details, standings, form and fallback fixtures.
+
+With `GOAL_API_KEY` in the local environment, run `bun scripts/check-fixtures.ts` to compare upcoming UTC kickoffs with TwentyClubs. Check discrepancies against [Liverpool’s official schedule](https://www.liverpoolfc.com/matches/mens-team/fixtures). This local check never writes to Convex.
+
 ## Optimized app behavior
 
 - Chat replies stream incrementally over server-sent events. The server forwards cancellation to the provider, reports safe errors (including rate limits and incomplete streams), and does not automatically retry after sending output. Retry is an explicit user action.

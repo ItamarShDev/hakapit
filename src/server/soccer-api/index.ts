@@ -7,8 +7,18 @@ import type { League } from "~/server/soccer-api/types/league";
 import type { Team } from "~/server/soccer-api/types/team";
 import type { Match } from "~/server/soccer-api/types/team-matches";
 
+export type FixtureTeamData = { id?: number; name: string; shortName?: string; crest?: string };
+
 export type NextMatchData = {
-  matchDetails: Match | null;
+  matchDetails: {
+    id: number | string;
+    utcDate: string;
+    status: string;
+    competition: { name: string };
+    homeTeam: FixtureTeamData;
+    awayTeam: FixtureTeamData;
+    score: Match["score"];
+  } | null;
   awayForm: Match[] | null;
   homeForm: Match[] | null;
 };

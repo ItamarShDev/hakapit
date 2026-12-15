@@ -1,3 +1,4 @@
+import { fetchGoalFixtures } from "../shared/goal-fixtures";
 import { internal } from "./_generated/api";
 import { action, internalAction } from "./_generated/server";
 import { parseCachedJson, withRefreshLease } from "./cache";
@@ -41,7 +42,10 @@ async function fetchFootballCached<T>(
   const cachedEntry = await ctx.runQuery(internal.cache.getCacheTracking, { dataType: key });
   const cached = parseCachedJson(cachedEntry, Date.now()) as T | null;
   if (cached != null) return cached;
-  const value = await fetchFootball<T>(path);
+  const value = await fetchFootball<T>(path).catch(() => {
+    console.warn(`football-data request failed for ${path}`);
+    return null;
+  });
   if (value != null) {
     await ctx.runMutation(internal.cache.updateCacheTracking, {
       dataType: key,
@@ -55,7 +59,7 @@ async function fetchFootballCached<T>(
 
 type StandingLeague = {
   competition?: { id?: number; code?: string; name?: string; emblem?: string };
-  standings?: unknown[];
+  standings?: Array<{ table?: Array<{ team: MatchTeam }> }>;
 };
 
 type TeamResponse = {
@@ -67,9 +71,9 @@ type TeamResponse = {
 };
 
 type MatchTeam = { id?: number; name?: string; shortName?: string; crest?: string };
-type MatchScore = { fullTime?: { home?: number; away?: number } };
+type MatchScore = { fullTime?: { home?: number | null; away?: number | null } };
 type Match = {
-  id?: number;
+  id?: number | string;
   competition?: { id?: number; code?: string; name?: string; emblem?: string };
   homeTeam?: MatchTeam;
   awayTeam?: MatchTeam;
@@ -97,8 +101,60 @@ function matchTtl(match: Match | null | undefined, defaultTtl: number) {
 }
 
 // Prefer a match in progress; otherwise the earliest upcoming one.
-function pickNextMatch(matches?: Match[]) {
-  return matches?.find(isLive) ?? matches?.find((m) => !!m?.status && UPCOMING_STATUSES.includes(m.status)) ?? null;
+export function pickNextMatch<T extends Match>(matches: T[] = [], now = Date.now()): T | null {
+  let earliest: T | null = null;
+  let nextTime = Infinity;
+  for (const match of matches) {
+    if (isLive(match)) return match;
+    if (!match.status || !UPCOMING_STATUSES.includes(match.status) || !match.utcDate) continue;
+    const kickoff = Date.parse(match.utcDate);
+    // Allow one refresh window for the provider to report live status.
+    // matchTtl polls these recently started games at the live interval.
+    if (kickoff >= now - FIXTURES_TTL_MS && kickoff < nextTime) {
+      earliest = match;
+      nextTime = kickoff;
+    }
+  }
+  return earliest;
+}
+
+// Only football-data team IDs can be used to look up form. Cup opponents
+// outside the known teams still have a name and badge from GOAL.
+function resolveTeam(team: MatchTeam, known: MatchTeam[]) {
+  const normalize = (name?: string) =>
+    name
+      ?.toLowerCase()
+      .replace(/\b(afc|fc)\b/g, "")
+      .trim();
+  const name = normalize(team.name);
+  return (
+    known.find((candidate) => normalize(candidate.shortName) === name || normalize(candidate.name) === name) ?? team
+  );
+}
+
+function collectTeams(team: TeamResponse, games: Match[], leagues: Snapshot["leaguesData"]) {
+  const known: MatchTeam[] = [team];
+  for (const game of games) {
+    if (game.homeTeam) known.push(game.homeTeam);
+    if (game.awayTeam) known.push(game.awayTeam);
+  }
+  for (const { league } of leagues) {
+    for (const group of league.standings ?? []) {
+      for (const row of group.table ?? []) known.push(row.team);
+    }
+  }
+  return known;
+}
+
+async function getGoalMatch() {
+  const key = process.env.GOAL_API_KEY;
+  if (!key) return null;
+  try {
+    return pickNextMatch(await fetchGoalFixtures(key));
+  } catch {
+    console.warn("GOAL fixtures unavailable, using football-data");
+    return undefined;
+  }
 }
 
 async function getPastMatches(ctx: FootballCtx, teamId?: number) {
@@ -153,20 +209,40 @@ async function buildSnapshot(ctx: FootballCtx): Promise<Snapshot> {
     })
     .filter(Boolean) as Array<{ leagueId: string; league: StandingLeague }>;
 
-  const nextGames = await fetchFootballCached<MatchesResponse>(
-    ctx,
-    "games-liverpool-next",
-    (data) => matchTtl(pickNextMatch(data.matches), FIXTURES_TTL_MS),
-    `teams/${LIVERPOOL_ID}/matches?status=${[...LIVE_STATUSES, ...UPCOMING_STATUSES].join(",")}`,
-  );
-  const matchDetails = pickNextMatch(nextGames?.matches);
+  const [goalMatch, nextGames] = await Promise.all([
+    getGoalMatch(),
+    fetchFootballCached<MatchesResponse>(
+      ctx,
+      "games-liverpool-next",
+      (data) => matchTtl(pickNextMatch(data.matches), FIXTURES_TTL_MS),
+      `teams/${LIVERPOOL_ID}/matches?status=${[...LIVE_STATUSES, ...UPCOMING_STATUSES].join(",")}`,
+    ),
+  ]);
+  const fallback = pickNextMatch(nextGames?.matches);
+  const previousEntry = await ctx.runQuery(internal.cache.getCacheTracking, { dataType: SNAPSHOT_CACHE_KEY });
+  const previous = parseCachedJson(previousEntry, Date.now(), true) as Snapshot | null;
+  const priorMatch = previous?.nextMatchData?.matchDetails;
+  let matchDetails = fallback;
+  if (goalMatch && (isLive(goalMatch) || !isLive(fallback))) {
+    const known = collectTeams(team, nextGames?.matches ?? [], leaguesData);
+    matchDetails = {
+      ...goalMatch,
+      homeTeam: resolveTeam(goalMatch.homeTeam, known),
+      awayTeam: resolveTeam(goalMatch.awayTeam, known),
+    };
+  } else if (
+    goalMatch === undefined &&
+    priorMatch?.status === "SCHEDULED" &&
+    String(priorMatch.id).startsWith("goal:")
+  ) {
+    // A temporary GOAL outage should not hide a still-upcoming cup tie.
+    matchDetails = pickNextMatch(fallback ? [fallback, priorMatch] : [priorMatch]);
+  }
   const awayForm = await getPastMatches(ctx, matchDetails?.awayTeam?.id);
   const homeForm = await getPastMatches(ctx, matchDetails?.homeTeam?.id);
 
   const fresh: Snapshot = { team, leaguesData, nextMatchData: { matchDetails, awayForm, homeForm } };
-  const previousEntry = await ctx.runQuery(internal.cache.getCacheTracking, { dataType: SNAPSHOT_CACHE_KEY });
-  const previous = parseCachedJson(previousEntry, Date.now(), true) as Snapshot | null;
-  return previous ? mergeWithPrevious(fresh, previous, leagueIds, nextGames != null) : fresh;
+  return previous ? mergeWithPrevious(fresh, previous, leagueIds, goalMatch != null || nextGames != null) : fresh;
 }
 
 // A failed sub-request yields null/empty; keep the previous snapshot's section
